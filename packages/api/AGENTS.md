@@ -34,8 +34,10 @@ entrypoints. CLI-specific authentication, errors, and pagination live in the CLI
 - Normal generation rejects changes to the reviewed operation-name snapshot.
   `schema:update <full-commit-sha>` deliberately updates the lock, generated code,
   and snapshot together; review all three.
-- **`check:generated` writes output first**, then uses `git diff --exit-code` on
-  generated sources and `operations.json`. It is not a read-only check.
+- `check:generated` generates into a temporary directory and compares its file
+  inventory and bytes with `src/generated/`, and the operation names with
+  `operations.json`. It is read-only and compares against the working tree, so
+  uncommitted generated changes are reported, not erased. Root `check` runs it.
 
 ## Public Contract
 

@@ -157,7 +157,8 @@ export default defineConfig({
 	},
 	output: {
 		clean: true,
-		path: "./src/generated",
+		// generate.mjs --check writes to a temporary directory instead.
+		path: process.env.ONLINEORNOT_OPENAPI_OUTPUT ?? "./src/generated",
 	},
 	plugins: [
 		"@hey-api/typescript",

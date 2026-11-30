@@ -57,10 +57,10 @@ pnpm changeset             # Release-worthy changes
 - Root `test` cleans the CLI, builds packages, then runs package tests; the CLI's
   `test` invokes interactive Vitest. Prefer `test:ci` for unattended verification.
 - SDK packaging tests inspect `dist/`; `test:ci` does not build it for you.
-- `check` first runs `verify:generated` (SDK `check:generated`), sequentially
-  because it rewrites `packages/api/src/generated/` before diffing it; a dirty
-  generated tree fails `check`. CLI drift (`check:cli`) runs during `build`.
-  Both need network access to the pinned schema or a verified cache; see
+- `check` includes `check:generated` (SDK `check:generated`), which regenerates
+  into a temporary directory and fails if committed `packages/api/src/generated/`
+  differs; it never rewrites the working tree. CLI drift (`check:cli`) runs during
+  `build`. Both need network access to the pinned schema or a verified cache; see
   `packages/onlineornot/AGENTS.md` (Generated Commands) for hosts and offline use.
 
 ## Project Conventions
