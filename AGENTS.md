@@ -49,7 +49,7 @@ Run from this repository root:
 ```bash
 pnpm install --frozen-lockfile
 pnpm run build             # SDK, then CLI
-pnpm run check             # Format, lint, package typechecks
+pnpm run check             # SDK generation drift, then format, lint, typechecks
 pnpm run test:ci           # One-shot tests; run build first
 pnpm changeset             # Release-worthy changes
 ```
@@ -57,8 +57,11 @@ pnpm changeset             # Release-worthy changes
 - Root `test` cleans the CLI, builds packages, then runs package tests; the CLI's
   `test` invokes interactive Vitest. Prefer `test:ci` for unattended verification.
 - SDK packaging tests inspect `dist/`; `test:ci` does not build it for you.
-- `check` does not run SDK `check:generated`; consult the SDK guide before schema
-  verification because that command regenerates tracked output.
+- `check` includes `check:generated` (SDK `check:generated`), which regenerates
+  into a temporary directory and fails if committed `packages/api/src/generated/`
+  differs; it never rewrites the working tree. CLI drift (`check:cli`) runs during
+  `build`. Both need network access to the pinned schema or a verified cache; see
+  `packages/onlineornot/AGENTS.md` (Generated Commands) for hosts and offline use.
 
 ## Project Conventions
 
