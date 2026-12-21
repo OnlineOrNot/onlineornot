@@ -2,6 +2,7 @@ name: Publish Any Commit
 
 on:
   pull_request:
+    types: [opened, synchronize]
 
 permissions:
   contents: read
