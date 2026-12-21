@@ -1,5 +1,18 @@
 # onlineornot
 
+## 2.2.0
+
+### Minor Changes
+
+- [#156](https://github.com/OnlineOrNot/onlineornot/pull/156) [`e652eb6`](https://github.com/OnlineOrNot/onlineornot/commit/e652eb67bb3722125b9803b864eccd28971b80f6) Thanks [@dolly-session-bot](https://github.com/apps/dolly-session-bot)! - feature: Add `--certificate-expiry-alerts` to uptime check create and update commands
+
+  `checks http create` and `checks http update` accept `--certificate-expiry-alerts` and `--no-certificate-expiry-alerts`, regenerated from the latest API schema. When alerts are on, the check's alert recipients get an email 14, 7, 3 and 1 day before the TLS certificate served at the check's https URL expires, and again if it expires. Updates send the field only when you pass the flag. Check output includes `certificate_expiry_alerts` and the `certificate_expiry` summary (`host`, `port`, `lookup_status`, `expires_at`, `issuer`, `last_verified_at`, `failure_reason`, `last_attempt_at`), or `null` when alerts are off. Only uptime checks with an https URL support the feature; the API's validation error is printed for other targets.
+
+### Patch Changes
+
+- Updated dependencies [[`e652eb6`](https://github.com/OnlineOrNot/onlineornot/commit/e652eb67bb3722125b9803b864eccd28971b80f6)]:
+  - @onlineornot/api@0.15.0
+
 ## 2.1.0
 
 ### Minor Changes
