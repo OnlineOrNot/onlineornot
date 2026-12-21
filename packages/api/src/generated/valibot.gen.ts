@@ -69,6 +69,33 @@ export const vDomainExpiry = v.nullable(
 	}),
 );
 
+/**
+ * Expiry of the certificate served at the check’s URL, or null when certificate_expiry_alerts is off.
+ */
+export const vCertificateExpiry = v.nullable(
+	v.strictObject({
+		host: v.string(),
+		port: v.pipe(v.number(), v.integer()),
+		lookup_status: v.picklist(["pending", "verified", "unavailable"]),
+		expires_at: v.nullable(v.pipe(v.string(), v.isoTimestamp())),
+		issuer: v.nullable(v.string()),
+		last_verified_at: v.nullable(v.pipe(v.string(), v.isoTimestamp())),
+		failure_reason: v.nullish(
+			v.picklist([
+				"dns_failed",
+				"address_not_public",
+				"connection_failed",
+				"timeout",
+				"tls_failed",
+				"no_certificate",
+				"probe_unavailable",
+			]),
+			null,
+		),
+		last_attempt_at: v.nullish(v.pipe(v.string(), v.isoTimestamp()), null),
+	}),
+);
+
 export const vExpandedUptimeCheck = v.object({
 	project_id: v.nullish(v.string()),
 	id: v.string(),
@@ -160,6 +187,8 @@ export const vExpandedUptimeCheck = v.object({
 	webhook_alerts: v.array(v.string()),
 	domain_expiry_alerts: v.boolean(),
 	domain_expiry: vDomainExpiry,
+	certificate_expiry_alerts: v.boolean(),
+	certificate_expiry: vCertificateExpiry,
 	check_type: v.picklist(["UPTIME"]),
 });
 
@@ -253,6 +282,8 @@ export const vExpandedBrowserCheck = v.object({
 	webhook_alerts: v.array(v.string()),
 	domain_expiry_alerts: v.boolean(),
 	domain_expiry: vDomainExpiry,
+	certificate_expiry_alerts: v.boolean(),
+	certificate_expiry: vCertificateExpiry,
 	version: v.picklist(["NODE24_PLAYWRIGHT", "CLOUDFLARE"]),
 	check_type: v.picklist(["BROWSER"]),
 });
@@ -310,6 +341,8 @@ export const vExpandedDnsCheck = v.object({
 	webhook_alerts: v.array(v.string()),
 	domain_expiry_alerts: v.boolean(),
 	domain_expiry: vDomainExpiry,
+	certificate_expiry_alerts: v.boolean(),
+	certificate_expiry: vCertificateExpiry,
 	check_type: v.picklist(["DNS"]),
 	url: v.null(),
 	version: v.picklist(["NODE24_DNS"]),
@@ -373,6 +406,8 @@ export const vExpandedTcpCheck = v.object({
 	webhook_alerts: v.array(v.string()),
 	domain_expiry_alerts: v.boolean(),
 	domain_expiry: vDomainExpiry,
+	certificate_expiry_alerts: v.boolean(),
+	certificate_expiry: vCertificateExpiry,
 	check_type: v.picklist(["TCP"]),
 	url: v.null(),
 	version: v.picklist(["NODE24_TCP"]),
@@ -1376,6 +1411,7 @@ export const vUptimeCheckInput = v.strictObject({
 	domain_expiry_alerts: v.optional(v.boolean()),
 	url: v.pipe(v.string(), v.url()),
 	text_to_search_for: v.optional(v.pipe(v.string(), v.maxLength(4000))),
+	certificate_expiry_alerts: v.optional(v.boolean()),
 	type: v.optional(v.picklist(["UPTIME_CHECK"]), "UPTIME_CHECK"),
 	headers: v.optional(
 		v.pipe(
@@ -1465,6 +1501,7 @@ export const vUptimeCheckPatch = v.strictObject({
 	domain_expiry_alerts: v.optional(v.boolean()),
 	url: v.optional(v.pipe(v.string(), v.url())),
 	text_to_search_for: v.optional(v.pipe(v.string(), v.maxLength(4000))),
+	certificate_expiry_alerts: v.optional(v.boolean()),
 	headers: v.optional(
 		v.pipe(
 			v.custom((value) => !Array.isArray(value)),
@@ -1980,6 +2017,8 @@ export const vExpandedCheck = v.intersect([
 		webhook_alerts: v.array(v.string()),
 		domain_expiry_alerts: v.boolean(),
 		domain_expiry: vDomainExpiry,
+		certificate_expiry_alerts: v.boolean(),
+		certificate_expiry: vCertificateExpiry,
 	}),
 ]);
 
@@ -2033,6 +2072,7 @@ export const vCheckInput = v.object({
 	domain_expiry_alerts: v.optional(v.boolean()),
 	url: v.nullish(v.pipe(v.string(), v.url())),
 	text_to_search_for: v.optional(v.pipe(v.string(), v.maxLength(4000))),
+	certificate_expiry_alerts: v.optional(v.boolean()),
 	type: v.optional(
 		v.picklist(["UPTIME_CHECK", "BROWSER_CHECK"]),
 		"UPTIME_CHECK",
@@ -2127,6 +2167,7 @@ export const vCheckPatch = v.object({
 	domain_expiry_alerts: v.optional(v.boolean()),
 	url: v.nullish(v.pipe(v.string(), v.url())),
 	text_to_search_for: v.optional(v.pipe(v.string(), v.maxLength(4000))),
+	certificate_expiry_alerts: v.optional(v.boolean()),
 	type: v.optional(v.picklist(["UPTIME_CHECK", "BROWSER_CHECK"])),
 	headers: v.optional(
 		v.pipe(

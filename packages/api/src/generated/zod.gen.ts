@@ -66,6 +66,33 @@ export const zDomainExpiry = z
 	})
 	.nullable();
 
+/**
+ * Expiry of the certificate served at the check’s URL, or null when certificate_expiry_alerts is off.
+ */
+export const zCertificateExpiry = z
+	.object({
+		host: z.string(),
+		port: z.int(),
+		lookup_status: z.enum(["pending", "verified", "unavailable"]),
+		expires_at: z.iso.datetime({ offset: true }).nullable(),
+		issuer: z.string().nullable(),
+		last_verified_at: z.iso.datetime({ offset: true }).nullable(),
+		failure_reason: z
+			.enum([
+				"dns_failed",
+				"address_not_public",
+				"connection_failed",
+				"timeout",
+				"tls_failed",
+				"no_certificate",
+				"probe_unavailable",
+			])
+			.nullish()
+			.default(null),
+		last_attempt_at: z.iso.datetime({ offset: true }).nullish().default(null),
+	})
+	.nullable();
+
 export const zExpandedUptimeCheck = z.object({
 	project_id: z.string().nullish(),
 	id: z.string(),
@@ -146,6 +173,8 @@ export const zExpandedUptimeCheck = z.object({
 	webhook_alerts: z.array(z.string()),
 	domain_expiry_alerts: z.boolean(),
 	domain_expiry: zDomainExpiry,
+	certificate_expiry_alerts: z.boolean(),
+	certificate_expiry: zCertificateExpiry,
 	check_type: z.enum(["UPTIME"]),
 });
 
@@ -228,6 +257,8 @@ export const zExpandedBrowserCheck = z.object({
 	webhook_alerts: z.array(z.string()),
 	domain_expiry_alerts: z.boolean(),
 	domain_expiry: zDomainExpiry,
+	certificate_expiry_alerts: z.boolean(),
+	certificate_expiry: zCertificateExpiry,
 	version: z.enum(["NODE24_PLAYWRIGHT", "CLOUDFLARE"]),
 	check_type: z.enum(["BROWSER"]),
 });
@@ -285,6 +316,8 @@ export const zExpandedDnsCheck = z.object({
 	webhook_alerts: z.array(z.string()),
 	domain_expiry_alerts: z.boolean(),
 	domain_expiry: zDomainExpiry,
+	certificate_expiry_alerts: z.boolean(),
+	certificate_expiry: zCertificateExpiry,
 	check_type: z.enum(["DNS"]),
 	url: z.null(),
 	version: z.enum(["NODE24_DNS"]),
@@ -348,6 +381,8 @@ export const zExpandedTcpCheck = z.object({
 	webhook_alerts: z.array(z.string()),
 	domain_expiry_alerts: z.boolean(),
 	domain_expiry: zDomainExpiry,
+	certificate_expiry_alerts: z.boolean(),
+	certificate_expiry: zCertificateExpiry,
 	check_type: z.enum(["TCP"]),
 	url: z.null(),
 	version: z.enum(["NODE24_TCP"]),
@@ -1109,6 +1144,7 @@ export const zUptimeCheckInput = z.object({
 	domain_expiry_alerts: z.boolean().optional(),
 	url: z.url(),
 	text_to_search_for: z.string().max(4000).optional(),
+	certificate_expiry_alerts: z.boolean().optional(),
 	type: z.enum(["UPTIME_CHECK"]).optional().default("UPTIME_CHECK"),
 	headers: z.record(z.string(), z.string()).optional(),
 	method: z
@@ -1181,6 +1217,7 @@ export const zUptimeCheckPatch = z.object({
 	domain_expiry_alerts: z.boolean().optional(),
 	url: z.url().optional(),
 	text_to_search_for: z.string().max(4000).optional(),
+	certificate_expiry_alerts: z.boolean().optional(),
 	headers: z.record(z.string(), z.string()).optional(),
 	method: z.enum(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"]).optional(),
 	body: z.string().optional(),
@@ -1637,6 +1674,8 @@ export const zExpandedCheck = zCheck.and(
 		webhook_alerts: z.array(z.string()),
 		domain_expiry_alerts: z.boolean(),
 		domain_expiry: zDomainExpiry,
+		certificate_expiry_alerts: z.boolean(),
+		certificate_expiry: zCertificateExpiry,
 	}),
 );
 
@@ -1681,6 +1720,7 @@ export const zCheckInput = z.object({
 	domain_expiry_alerts: z.boolean().optional(),
 	url: z.url().nullish(),
 	text_to_search_for: z.string().max(4000).optional(),
+	certificate_expiry_alerts: z.boolean().optional(),
 	type: z
 		.enum(["UPTIME_CHECK", "BROWSER_CHECK"])
 		.optional()
@@ -1758,6 +1798,7 @@ export const zCheckPatch = z.object({
 	domain_expiry_alerts: z.boolean().optional(),
 	url: z.url().nullish(),
 	text_to_search_for: z.string().max(4000).optional(),
+	certificate_expiry_alerts: z.boolean().optional(),
 	type: z.enum(["UPTIME_CHECK", "BROWSER_CHECK"]).optional(),
 	headers: z.record(z.string(), z.string()).optional(),
 	method: z.enum(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"]).optional(),

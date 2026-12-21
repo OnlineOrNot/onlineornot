@@ -1,7 +1,7 @@
 {
 	"schema": {
-		"commit": "bfd036c129f89be960839dfa0530082a1aa724a1",
-		"sha256": "6439e2025fc7fa7b5b21c66287539f281ebcf6e074508886781cf264db0601e8"
+		"commit": "6c4bdfee566b21c40992a4bb0814e87b24aa114c",
+		"sha256": "23b16ffb6af30b2e629835b50da8b9e23df8a78970de829566fb86381f7368b8"
 	},
 	"commands": [
 		{
@@ -2043,6 +2043,17 @@
 					"sensitive": false
 				},
 				{
+					"name": "certificate-expiry-alerts",
+					"wireName": "certificate_expiry_alerts",
+					"location": "body",
+					"type": "boolean",
+					"array": false,
+					"required": false,
+					"positional": false,
+					"description": "Alert before the TLS certificate served at the check’s https URL expires. Alerts go to the check’s email alert recipients at 14, 7, 3 and 1 day before expiry and when it expires, once per organization and host. Only uptime checks with an https URL support it. Defaults to false.",
+					"sensitive": false
+				},
+				{
 					"name": "headers",
 					"wireName": "headers",
 					"location": "body",
@@ -2568,6 +2579,17 @@
 					"required": false,
 					"positional": false,
 					"description": "Text to search for in the response",
+					"sensitive": false
+				},
+				{
+					"name": "certificate-expiry-alerts",
+					"wireName": "certificate_expiry_alerts",
+					"location": "body",
+					"type": "boolean",
+					"array": false,
+					"required": false,
+					"positional": false,
+					"description": "Alert before the TLS certificate served at the check’s https URL expires. Alerts go to the check’s email alert recipients at 14, 7, 3 and 1 day before expiry and when it expires, once per organization and host. Only uptime checks with an https URL support it. Defaults to false.",
 					"sensitive": false
 				},
 				{

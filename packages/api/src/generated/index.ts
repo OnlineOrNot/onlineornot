@@ -161,6 +161,7 @@ export type {
 	BrowserCheckInput,
 	BrowserCheckPatch,
 	BrowserCheckResponse,
+	CertificateExpiry,
 	Check,
 	CheckDeleteResponse,
 	CheckInput,
