@@ -2,10 +2,7 @@ name: Publish Any Commit
 
 on:
   pull_request:
-  push:
-    branches:
-      - "**"
-      - "!main"
+    types: [opened, synchronize]
 
 permissions:
   contents: read
