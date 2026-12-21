@@ -249,6 +249,11 @@ export type ExpandedUptimeCheck = {
 	 */
 	domain_expiry_alerts: boolean;
 	domain_expiry: DomainExpiry;
+	/**
+	 * Alert before the TLS certificate served at the check’s https URL expires. Alerts go to the check’s email alert recipients at 14, 7, 3 and 1 day before expiry and when it expires, once per organization and host. Only uptime checks with an https URL support it. Defaults to false.
+	 */
+	certificate_expiry_alerts: boolean;
+	certificate_expiry: CertificateExpiry;
 	check_type: "UPTIME";
 };
 
@@ -281,6 +286,49 @@ export type DomainExpiry = {
 	 * When the expiration time was last verified with the registry.
 	 */
 	last_verified_at: string | null;
+} | null;
+
+/**
+ * Expiry of the certificate served at the check’s URL, or null when certificate_expiry_alerts is off.
+ */
+export type CertificateExpiry = {
+	/**
+	 * Host whose certificate is watched.
+	 */
+	host: string;
+	port: number;
+	/**
+	 * pending: no certificate read and fewer than three consecutive target failures. verified: a certificate was read, with fewer than three consecutive target failures since then. unavailable: three or more consecutive target failures.
+	 */
+	lookup_status: "pending" | "verified" | "unavailable";
+	/**
+	 * Expiry (notAfter) of the certificate last served at the host. A date may be stale when the target or our certificate reader cannot be reached, even when lookup_status is verified.
+	 */
+	expires_at: string | null;
+	/**
+	 * Organization that issued the certificate last served.
+	 */
+	issuer: string | null;
+	/**
+	 * When the certificate was last read from the host.
+	 */
+	last_verified_at: string | null;
+	/**
+	 * Why the latest lookup failed, or null when it succeeded or none has finished. probe_unavailable means our certificate reader was unavailable, not the host.
+	 */
+	failure_reason?:
+		| "dns_failed"
+		| "address_not_public"
+		| "connection_failed"
+		| "timeout"
+		| "tls_failed"
+		| "no_certificate"
+		| "probe_unavailable"
+		| null;
+	/**
+	 * When the latest certificate lookup finished.
+	 */
+	last_attempt_at?: string | null;
 } | null;
 
 export type ExpandedBrowserCheck = {
@@ -459,6 +507,11 @@ export type ExpandedBrowserCheck = {
 	domain_expiry_alerts: boolean;
 	domain_expiry: DomainExpiry;
 	/**
+	 * Alert before the TLS certificate served at the check’s https URL expires. Alerts go to the check’s email alert recipients at 14, 7, 3 and 1 day before expiry and when it expires, once per organization and host. Only uptime checks with an https URL support it. Defaults to false.
+	 */
+	certificate_expiry_alerts: boolean;
+	certificate_expiry: CertificateExpiry;
+	/**
 	 * Runtime version for browser checks.
 	 */
 	version: "NODE24_PLAYWRIGHT" | "CLOUDFLARE";
@@ -557,6 +610,11 @@ export type ExpandedDnsCheck = {
 	 */
 	domain_expiry_alerts: boolean;
 	domain_expiry: DomainExpiry;
+	/**
+	 * Alert before the TLS certificate served at the check’s https URL expires. Alerts go to the check’s email alert recipients at 14, 7, 3 and 1 day before expiry and when it expires, once per organization and host. Only uptime checks with an https URL support it. Defaults to false.
+	 */
+	certificate_expiry_alerts: boolean;
+	certificate_expiry: CertificateExpiry;
 	check_type: "DNS";
 	/**
 	 * DNS checks do not use a URL target.
@@ -711,6 +769,11 @@ export type ExpandedTcpCheck = {
 	 */
 	domain_expiry_alerts: boolean;
 	domain_expiry: DomainExpiry;
+	/**
+	 * Alert before the TLS certificate served at the check’s https URL expires. Alerts go to the check’s email alert recipients at 14, 7, 3 and 1 day before expiry and when it expires, once per organization and host. Only uptime checks with an https URL support it. Defaults to false.
+	 */
+	certificate_expiry_alerts: boolean;
+	certificate_expiry: CertificateExpiry;
 	check_type: "TCP";
 	/**
 	 * TCP checks do not use a URL target.
@@ -1624,6 +1687,10 @@ export type UptimeCheckInput = {
 	 * Text to search for in the response
 	 */
 	text_to_search_for?: string;
+	/**
+	 * Alert before the TLS certificate served at the check’s https URL expires. Alerts go to the check’s email alert recipients at 14, 7, 3 and 1 day before expiry and when it expires, once per organization and host. Only uptime checks with an https URL support it. Defaults to false.
+	 */
+	certificate_expiry_alerts?: boolean;
 	type?: "UPTIME_CHECK";
 	/**
 	 * Headers to send. Uptime checks support environment variable references such as {{API_TOKEN}}. Terraform example: Authorization = "Bearer {{API_TOKEN}}". Terraform stores the template; create the referenced variable separately.
@@ -1757,6 +1824,10 @@ export type UptimeCheckPatch = {
 	 * Text to search for in the response
 	 */
 	text_to_search_for?: string;
+	/**
+	 * Alert before the TLS certificate served at the check’s https URL expires. Alerts go to the check’s email alert recipients at 14, 7, 3 and 1 day before expiry and when it expires, once per organization and host. Only uptime checks with an https URL support it. Defaults to false.
+	 */
+	certificate_expiry_alerts?: boolean;
 	/**
 	 * Headers to send. Uptime checks support environment variable references such as {{API_TOKEN}}. Terraform example: Authorization = "Bearer {{API_TOKEN}}". Terraform stores the template; create the referenced variable separately.
 	 */
@@ -2444,6 +2515,11 @@ export type ExpandedCheck = Check & {
 	 */
 	domain_expiry_alerts: boolean;
 	domain_expiry: DomainExpiry;
+	/**
+	 * Alert before the TLS certificate served at the check’s https URL expires. Alerts go to the check’s email alert recipients at 14, 7, 3 and 1 day before expiry and when it expires, once per organization and host. Only uptime checks with an https URL support it. Defaults to false.
+	 */
+	certificate_expiry_alerts: boolean;
+	certificate_expiry: CertificateExpiry;
 };
 
 export type Check = {
@@ -2543,6 +2619,10 @@ export type CheckInput = {
 	 * Text to search for in the response
 	 */
 	text_to_search_for?: string;
+	/**
+	 * Alert before the TLS certificate served at the check’s https URL expires. Alerts go to the check’s email alert recipients at 14, 7, 3 and 1 day before expiry and when it expires, once per organization and host. Only uptime checks with an https URL support it. Defaults to false.
+	 */
+	certificate_expiry_alerts?: boolean;
 	type?: "UPTIME_CHECK" | "BROWSER_CHECK";
 	/**
 	 * Headers to send. Uptime checks support environment variable references such as {{API_TOKEN}}. Terraform example: Authorization = "Bearer {{API_TOKEN}}". Terraform stores the template; create the referenced variable separately.
@@ -2684,6 +2764,10 @@ export type CheckPatch = {
 	 * Text to search for in the response
 	 */
 	text_to_search_for?: string;
+	/**
+	 * Alert before the TLS certificate served at the check’s https URL expires. Alerts go to the check’s email alert recipients at 14, 7, 3 and 1 day before expiry and when it expires, once per organization and host. Only uptime checks with an https URL support it. Defaults to false.
+	 */
+	certificate_expiry_alerts?: boolean;
 	type?: "UPTIME_CHECK" | "BROWSER_CHECK";
 	/**
 	 * Headers to send. Uptime checks support environment variable references such as {{API_TOKEN}}. Terraform example: Authorization = "Bearer {{API_TOKEN}}". Terraform stores the template; create the referenced variable separately.
@@ -4498,6 +4582,10 @@ export type CreateTokenErrors = {
 	 */
 	404: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -4776,6 +4864,10 @@ export type CreateDnsCheckErrors = {
 	 */
 	404: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -4961,6 +5053,10 @@ export type UpdateDnsCheckErrors = {
 	 */
 	404: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -5009,6 +5105,10 @@ export type CreateTcpCheckErrors = {
 	 * Project not found
 	 */
 	404: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal Server Error
 	 */
@@ -5195,6 +5295,10 @@ export type UpdateTcpCheckErrors = {
 	 */
 	404: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -5243,6 +5347,10 @@ export type CreateUptimeCheckErrors = {
 	 * Project not found
 	 */
 	404: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal Server Error
 	 */
@@ -5406,6 +5514,10 @@ export type UpdateUptimeCheckErrors = {
 	 */
 	404: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -5454,6 +5566,10 @@ export type CreateBrowserCheckErrors = {
 	 * Project not found
 	 */
 	404: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal Server Error
 	 */
@@ -5617,6 +5733,10 @@ export type UpdateBrowserCheckErrors = {
 	 */
 	404: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -5679,6 +5799,10 @@ export type MoveCheckErrors = {
 	 * project_move_variable_conflict
 	 */
 	409: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Rate limit exceeded
 	 */
@@ -6458,6 +6582,10 @@ export type CreateCheckErrors = {
 	 */
 	404: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -6640,6 +6768,10 @@ export type UpdateCheckErrors = {
 	 */
 	404: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -6812,6 +6944,10 @@ export type CreateEnvironmentVariableErrors = {
 	 * The organization has 1,000 variables (environment_variable_limit_reached) or the name already exists (environment_variable_name_conflict)
 	 */
 	409: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Rate limit exceeded
 	 */
@@ -7170,6 +7306,10 @@ export type UpdateEnvironmentVariableErrors = {
 	 */
 	409: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Rate limit exceeded
 	 */
 	429: PublicApiErrorResponse;
@@ -7306,6 +7446,10 @@ export type MoveHeartbeatErrors = {
 	 * Resource or project not found
 	 */
 	404: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Rate limit exceeded
 	 */
@@ -7557,6 +7701,10 @@ export type CreateHeartbeatErrors = {
 	 * Project not found
 	 */
 	404: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal Server Error
 	 */
@@ -7834,6 +7982,10 @@ export type UpdateHeartbeatErrors = {
 	 */
 	403: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -8048,6 +8200,10 @@ export type CreateMaintenanceWindowErrors = {
 	 * Maintenance targets must belong to the same project as the window
 	 */
 	409: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal Server Error
 	 */
@@ -8303,6 +8459,10 @@ export type UpdateMaintenanceWindowErrors = {
 	 */
 	409: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -8545,6 +8705,10 @@ export type UpdateUserRoleErrors = {
 	 */
 	404: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -8720,6 +8884,10 @@ export type CreateInvitationErrors = {
 	 */
 	403: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -8874,6 +9042,10 @@ export type MoveWebhookErrors = {
 	 */
 	409: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal server error
 	 */
 	500: PublicApiServerError;
@@ -8957,6 +9129,10 @@ export type MoveEnvironmentVariableErrors = {
 	 * Move would break variable references, create a name conflict, or separate maintenance windows from their targets
 	 */
 	409: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal server error
 	 */
@@ -9046,6 +9222,10 @@ export type MoveResourcesErrors = {
 	 * Move would break variable references, create a name conflict, or separate maintenance windows from their targets
 	 */
 	409: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal server error
 	 */
@@ -9138,6 +9318,10 @@ export type MoveMaintenanceWindowErrors = {
 	 * Move would break variable references, create a name conflict, or separate maintenance windows from their targets
 	 */
 	409: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal server error
 	 */
@@ -9305,6 +9489,10 @@ export type CreateProjectErrors = {
 	 * project_name_taken
 	 */
 	409: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Rate limit exceeded
 	 */
@@ -9542,6 +9730,10 @@ export type UpdateProjectErrors = {
 	 */
 	409: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Rate limit exceeded
 	 */
 	429: PublicApiErrorResponse;
@@ -9697,6 +9889,10 @@ export type CreateTeamErrors = {
 	 * Team name already in use
 	 */
 	409: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal server error
 	 */
@@ -9912,6 +10108,10 @@ export type UpdateTeamErrors = {
 	 * Team name already in use
 	 */
 	409: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal server error
 	 */
@@ -10192,6 +10392,10 @@ export type SetTeamMemberErrors = {
 	 * User is not eligible for team membership
 	 */
 	409: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal server error
 	 */
@@ -11301,6 +11505,10 @@ export type UpdateStatusPageErrors = {
 	 */
 	403: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -11631,6 +11839,10 @@ export type CreateStatusPageErrors = {
 	 */
 	403: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -11820,6 +12032,10 @@ export type CreateStatusPageComponentErrors = {
 	 * Insufficient permissions
 	 */
 	403: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal Server Error
 	 */
@@ -12087,6 +12303,10 @@ export type UpdateStatusPageComponentErrors = {
 	 */
 	404: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -12161,6 +12381,10 @@ export type UpdateStatusPageComponentSortOrderErrors = {
 	 * Resource not available or request rejected
 	 */
 	404: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal Server Error
 	 */
@@ -12342,6 +12566,10 @@ export type CreateStatusPageComponentGroupErrors = {
 	 * Insufficient permissions
 	 */
 	403: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal Server Error
 	 */
@@ -12579,6 +12807,10 @@ export type UpdateStatusPageComponentGroupErrors = {
 	 */
 	404: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -12653,6 +12885,10 @@ export type UpdateStatusPageComponentGroupSortOrderErrors = {
 	 * Resource not available or request rejected
 	 */
 	404: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal Server Error
 	 */
@@ -12737,6 +12973,10 @@ export type UpdateStatusPageGroupComponentSortOrderErrors = {
 	 * Resource not available or request rejected
 	 */
 	404: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal Server Error
 	 */
@@ -12922,6 +13162,10 @@ export type CreateStatusPageSubscriberErrors = {
 	 * Email already subscribed or has pending invitation
 	 */
 	409: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal Server Error
 	 */
@@ -13214,6 +13458,10 @@ export type CreateStatusPageIncidentErrors = {
 	 */
 	403: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -13455,6 +13703,10 @@ export type UpdateStatusPageIncidentErrors = {
 	 */
 	404: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -13674,6 +13926,10 @@ export type CreateStatusPageIncidentUpdateErrors = {
 	 * Unauthorized
 	 */
 	403: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal Server Error
 	 */
@@ -13936,6 +14192,10 @@ export type UpdateStatusPageIncidentUpdateErrors = {
 	 */
 	404: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -14043,6 +14303,10 @@ export type CreateStatusPageScheduledMaintenanceErrors = {
 	 * Resource not available or request rejected
 	 */
 	404: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal Server Error
 	 */
@@ -14304,6 +14568,10 @@ export type UpdateStatusPageScheduledMaintenanceErrors = {
 	 * Not found
 	 */
 	404: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal Server Error
 	 */
@@ -14947,6 +15215,10 @@ export type CreateWebhookErrors = {
 	 */
 	404: PublicApiErrorResponse;
 	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
+	/**
 	 * Internal Server Error
 	 */
 	500: PublicApiServerError;
@@ -15197,6 +15469,10 @@ export type UpdateWebhookErrors = {
 	 * Webhook not found
 	 */
 	404: PublicApiErrorResponse;
+	/**
+	 * Unsupported Media Type: the request body must be sent as application/json
+	 */
+	415: PublicApiErrorResponse;
 	/**
 	 * Internal Server Error
 	 */

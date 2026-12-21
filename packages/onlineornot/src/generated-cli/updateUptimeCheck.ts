@@ -293,6 +293,18 @@ export const command = createApiCommand(
 				sensitive: false,
 			},
 			{
+				name: "certificate-expiry-alerts",
+				wireName: "certificate_expiry_alerts",
+				location: "body",
+				type: "boolean",
+				array: false,
+				required: false,
+				positional: false,
+				description:
+					"Alert before the TLS certificate served at the check’s https URL expires. Alerts go to the check’s email alert recipients at 14, 7, 3 and 1 day before expiry and when it expires, once per organization and host. Only uptime checks with an https URL support it. Defaults to false.",
+				sensitive: false,
+			},
+			{
 				name: "headers",
 				wireName: "headers",
 				location: "body",
@@ -474,6 +486,10 @@ export const command = createApiCommand(
 					input.body?.["text_to_search_for"] === undefined
 						? undefined
 						: body["text_to_search_for"],
+				certificate_expiry_alerts:
+					input.body?.["certificate_expiry_alerts"] === undefined
+						? undefined
+						: body["certificate_expiry_alerts"],
 				headers:
 					input.body?.["headers"] === undefined
 						? undefined

@@ -66,6 +66,8 @@ const check = {
 	...alerts,
 	domain_expiry_alerts: false,
 	domain_expiry: null,
+	certificate_expiry_alerts: false,
+	certificate_expiry: null,
 	id: "check-public-0001",
 	name: "Website",
 	last_queued: null,
