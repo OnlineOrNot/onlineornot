@@ -1,5 +1,5 @@
 {
-	"schema": "https://raw.githubusercontent.com/OnlineOrNot/api-schemas/6c4bdfee566b21c40992a4bb0814e87b24aa114c/openapi.json",
+	"schema": "https://raw.githubusercontent.com/OnlineOrNot/api-schemas/8dd85dd2a4b69a6837bfee13ea0e002dfb4024bc/openapi.json",
 	"count": 140,
 	"operations": [
 		"addProjectTeam",

@@ -733,7 +733,7 @@ export const listTokens = <ThrowOnError extends boolean = false>(
  * - Project scope applies only to sending; other grants remain organisation-wide.
  * - Issuing LOGS:SEND requires LOGS:EDIT or explicit LOGS:SEND delegation authority in addition to API_TOKENS:EDIT for bearer callers. LOGS:EDIT itself does not authorize sending logs.
  * - Project scope is fixed at creation. Revoke and replace the token to change it. A sending credential with API_TOKENS:EDIT may delegate sending only to its own project unless it also holds organisation-wide LOGS:EDIT.
- * - Logs grants are available to authorized callers in every organisation. Ingestion and search are not available yet.
+ * - Logs grants are available to authorized callers in every organisation. LOGS:SEND sends logs (plain JSON or OTLP) and traces (OTLP JSON or protobuf); LOGS:READ searches logs and traces and reads ingestion usage.
  *
  * Example requirements:
  * - Read permissions: API_TOKENS:EDIT and UPTIME_CHECKS:READ (or UPTIME_CHECKS:EDIT).
