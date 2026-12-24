@@ -2,6 +2,6 @@
 "onlineornot": patch
 ---
 
-docs: Update `tokens create` help for logs grants
+docs: Update the `tokens create` catalog description for logs grants
 
-`onlineornot tokens create` help, regenerated from the latest API schema, now says `LOGS:SEND` sends logs (plain JSON or OTLP) and traces (OTLP JSON or protobuf), and `LOGS:READ` searches logs and traces and reads ingestion usage. Flags and behaviour are unchanged.
+The `tokens create` description in the command catalog (shown by `onlineornot cli commands` and used by `onlineornot cli search`), regenerated from the latest API schema, now says `LOGS:SEND` sends logs (plain JSON or OTLP) and traces (OTLP JSON or protobuf), and `LOGS:READ` searches logs and traces and reads ingestion usage. Flags and behaviour are unchanged.
