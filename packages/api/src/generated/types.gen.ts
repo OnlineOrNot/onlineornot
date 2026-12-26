@@ -1215,6 +1215,58 @@ export type TraceSpan = {
 	dropped_links_count: number;
 };
 
+export type TraceSummarySearchResponse = {
+	result: {
+		traces: Array<TraceSummary>;
+		next_cursor: string | null;
+		scanned_bytes: number;
+	};
+	/**
+	 * Whether the API call was successful
+	 */
+	success: boolean;
+	errors: Array<{
+		code: number;
+		message: string;
+		type?: string | null;
+	}>;
+	messages: Array<{
+		code: number;
+		message: string;
+		type?: string | null;
+	}>;
+};
+
+export type TraceSummary = {
+	trace_id: string;
+	/**
+	 * Null if the window does not contain a root span.
+	 */
+	root_span_name: string | null;
+	/**
+	 * Null if no root span in the window has a service.
+	 */
+	root_service: string | null;
+	/**
+	 * One means at most one distinct non-null service among spans received in the window. Many means two or more distinct non-null services.
+	 */
+	service_count_hint: "one" | "many";
+	/**
+	 * Number of spans received in the filtered window.
+	 */
+	span_count: number;
+	has_error: boolean;
+	/**
+	 * Earliest start time among spans received in the window, in UTC.
+	 */
+	started_at: string;
+	/**
+	 * Latest end time minus earliest start time, in milliseconds, for spans received in the window.
+	 */
+	duration_ms: number;
+	last_received_at: string;
+};
+
 export type AgentFeedbackOutput = {
 	result: {
 		accepted: true;
@@ -3726,6 +3778,10 @@ export type SearchLogsData = {
 		project_id?: string | "unassigned";
 		service?: string;
 		environment?: string;
+		/**
+		 * Case-insensitive 32-digit hexadecimal trace ID. The ID cannot be all zeros.
+		 */
+		trace_id?: string;
 		level?: "TRACE" | "DEBUG" | "INFO" | "WARN" | "ERROR" | "FATAL";
 		/**
 		 * Case-insensitive literal substring of the log message.
@@ -4091,6 +4147,83 @@ export type ExportOtlpTracesResponses = {
 
 export type ExportOtlpTracesResponse =
 	ExportOtlpTracesResponses[keyof ExportOtlpTracesResponses];
+
+export type ListTraceSummariesData = {
+	body?: never;
+	headers?: {
+		/**
+		 * Public organization ID to select from an OAuth grant. Required for grants authorizing multiple organizations. Omit for single-organization grants and API tokens.
+		 */
+		"X-OnlineOrNot-Organisation"?: string;
+	};
+	path?: never;
+	query: {
+		/**
+		 * Inclusive server receipt time, in RFC 3339 format.
+		 */
+		from: string;
+		/**
+		 * Exclusive server receipt time, at most one hour after from.
+		 */
+		to: string;
+		limit?: number;
+		/**
+		 * Opaque next_cursor from the previous page.
+		 */
+		cursor?: string;
+		project_id?: string | "unassigned";
+		/**
+		 * Match a trace if any span in the filtered window has this service. This filter does not remove other spans from the summary.
+		 */
+		service?: string;
+		environment?: string;
+		/**
+		 * Match traces with at least one error span in the window.
+		 */
+		status?: "error";
+	};
+	url: "/v1/traces/summaries";
+};
+
+export type ListTraceSummariesErrors = {
+	/**
+	 * Invalid or unbounded search request
+	 */
+	400: PublicApiErrorResponse;
+	/**
+	 * Missing or invalid credentials
+	 */
+	401: PublicApiErrorResponse;
+	/**
+	 * Insufficient permissions
+	 */
+	403: PublicApiErrorResponse;
+	/**
+	 * Project not found
+	 */
+	404: PublicApiErrorResponse;
+	/**
+	 * Internal server error
+	 */
+	500: PublicApiServerError;
+	/**
+	 * Trace search unavailable
+	 */
+	503: PublicApiErrorResponse;
+};
+
+export type ListTraceSummariesError =
+	ListTraceSummariesErrors[keyof ListTraceSummariesErrors];
+
+export type ListTraceSummariesResponses = {
+	/**
+	 * Matching trace summaries and a continuation cursor
+	 */
+	200: TraceSummarySearchResponse;
+};
+
+export type ListTraceSummariesResponse =
+	ListTraceSummariesResponses[keyof ListTraceSummariesResponses];
 
 export type SubmitAgentFeedbackData = {
 	body: AgentFeedbackInput;

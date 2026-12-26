@@ -899,6 +899,41 @@ export const zTraceSearchResponse = z.object({
 	),
 });
 
+export const zTraceSummary = z.object({
+	trace_id: z.string().regex(/^[a-fA-F0-9]{32}$/),
+	root_span_name: z.string().nullable(),
+	root_service: z.string().nullable(),
+	service_count_hint: z.enum(["one", "many"]),
+	span_count: z.int().gt(0),
+	has_error: z.boolean(),
+	started_at: z.iso.datetime({ offset: true }),
+	duration_ms: z.number().gte(0),
+	last_received_at: z.iso.datetime({ offset: true }),
+});
+
+export const zTraceSummarySearchResponse = z.object({
+	result: z.object({
+		traces: z.array(zTraceSummary).max(100),
+		next_cursor: z.string().nullable(),
+		scanned_bytes: z.int().gte(0),
+	}),
+	success: z.boolean(),
+	errors: z.array(
+		z.object({
+			code: z.number(),
+			message: z.string(),
+			type: z.string().nullish(),
+		}),
+	),
+	messages: z.array(
+		z.object({
+			code: z.number(),
+			message: z.string(),
+			type: z.string().nullish(),
+		}),
+	),
+});
+
 export const zAgentFeedbackOutput = z.object({
 	result: z.object({
 		accepted: z.literal(true),
@@ -2217,6 +2252,10 @@ export const zSearchLogsQuery = z.object({
 	project_id: z.union([z.string(), z.enum(["unassigned"])]).optional(),
 	service: z.string().min(1).max(255).optional(),
 	environment: z.string().min(1).max(128).optional(),
+	trace_id: z
+		.string()
+		.regex(/^[a-fA-F0-9]{32}$/)
+		.optional(),
 	level: z
 		.enum(["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"])
 		.optional(),
@@ -2365,6 +2404,26 @@ export const zExportOtlpTracesBody = zOtlpTraceExport;
  * OTLP full success, in the request encoding
  */
 export const zExportOtlpTracesResponse = zOtlpTraceExportResponse;
+
+export const zListTraceSummariesHeaders = z.object({
+	"X-OnlineOrNot-Organisation": z.string().optional(),
+});
+
+export const zListTraceSummariesQuery = z.object({
+	from: z.iso.datetime({ offset: true }),
+	to: z.iso.datetime({ offset: true }),
+	limit: z.int().gte(1).lte(100).optional().default(50),
+	cursor: z.string().min(1).max(512).optional(),
+	project_id: z.union([z.string(), z.enum(["unassigned"])]).optional(),
+	service: z.string().min(1).max(255).optional(),
+	environment: z.string().min(1).max(128).optional(),
+	status: z.enum(["error"]).optional(),
+});
+
+/**
+ * Matching trace summaries and a continuation cursor
+ */
+export const zListTraceSummariesResponse = zTraceSummarySearchResponse;
 
 export const zSubmitAgentFeedbackBody = zAgentFeedbackInput;
 

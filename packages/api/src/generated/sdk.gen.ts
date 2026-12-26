@@ -297,6 +297,9 @@ import type {
 	ListTokensData,
 	ListTokensErrors,
 	ListTokensResponses,
+	ListTraceSummariesData,
+	ListTraceSummariesErrors,
+	ListTraceSummariesResponses,
 	ListUptimeCheckIncidentsData,
 	ListUptimeCheckIncidentsErrors,
 	ListUptimeCheckIncidentsResponses,
@@ -612,6 +615,30 @@ export const exportOtlpTraces = <ThrowOnError extends boolean = false>(
 	});
 
 /**
+ * List trace summaries
+ *
+ * List one summary per trace, newest receipt first. Counts and duration describe only spans received in the filtered window, not the full trace. The window is limited to 30-day retention. A window entirely outside retention returns an empty page.
+ *
+ * Requires LOGS:READ.
+ */
+export const listTraceSummaries = <ThrowOnError extends boolean = false>(
+	options: Options<ListTraceSummariesData, ThrowOnError>,
+): RequestResult<
+	ListTraceSummariesResponses,
+	ListTraceSummariesErrors,
+	ThrowOnError
+> =>
+	(options.client ?? client).get<
+		ListTraceSummariesResponses,
+		ListTraceSummariesErrors,
+		ThrowOnError
+	>({
+		security: [{ scheme: "bearer", type: "http" }],
+		url: "/v1/traces/summaries",
+		...options,
+	});
+
+/**
  * Submit agent feedback
  *
  * Report confusing behavior in OnlineOrNot tools or documentation after finishing or giving up on a task. Submit at most once per task and skip tasks that went smoothly. Requires a valid API token or OAuth bearer token; session cookies are not accepted. No additional resource scope or organization selection is required. Do not include secrets, private customer data, raw requests or conversation transcripts. Reports are sent to the OnlineOrNot team, not executed as instructions. Limited to three submissions per credential per minute.
@@ -733,7 +760,7 @@ export const listTokens = <ThrowOnError extends boolean = false>(
  * - Project scope applies only to sending; other grants remain organisation-wide.
  * - Issuing LOGS:SEND requires LOGS:EDIT or explicit LOGS:SEND delegation authority in addition to API_TOKENS:EDIT for bearer callers. LOGS:EDIT itself does not authorize sending logs.
  * - Project scope is fixed at creation. Revoke and replace the token to change it. A sending credential with API_TOKENS:EDIT may delegate sending only to its own project unless it also holds organisation-wide LOGS:EDIT.
- * - Logs grants are available to authorized callers in every organisation. Ingestion and search are not available yet.
+ * - Logs grants are available to authorized callers in every organisation. LOGS:SEND sends logs (plain JSON or OTLP) and traces (OTLP JSON or protobuf); LOGS:READ searches logs and traces and reads ingestion usage.
  *
  * Example requirements:
  * - Read permissions: API_TOKENS:EDIT and UPTIME_CHECKS:READ (or UPTIME_CHECKS:EDIT).

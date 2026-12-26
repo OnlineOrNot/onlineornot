@@ -1268,6 +1268,10 @@
 			"status": "excluded",
 			"reason": "Not exposed by the current CLI."
 		},
+		"listTraceSummaries": {
+			"status": "excluded",
+			"reason": "Not exposed by the current CLI."
+		},
 		"submitAgentFeedback": {
 			"status": "excluded",
 			"reason": "Not exposed by the current CLI."
