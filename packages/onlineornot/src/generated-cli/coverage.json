@@ -1,7 +1,7 @@
 {
 	"schema": {
-		"commit": "8dd85dd2a4b69a6837bfee13ea0e002dfb4024bc",
-		"sha256": "205b3cc937860af0eb074b4d27e7a56f63756e482b7ffda0051a4149d8843cd5"
+		"commit": "f563876fce27dbd134af49de5f099dc0256cba64",
+		"sha256": "32e109d5660872e2277b1014a60efcb0fa5c228b227b22b267d6ecb06ab90cdd"
 	},
 	"groupAliases": {
 		"env": ["environment-variables"],
@@ -1288,6 +1288,13 @@
 			"sensitive": [],
 			"omitFlags": [],
 			"requireBodyAnyOf": []
+		},
+		{
+			"operationId": "listTraceSummaries",
+			"method": "GET",
+			"path": "/v1/traces/summaries",
+			"status": "excluded",
+			"reason": "Not exposed by the current CLI."
 		},
 		{
 			"operationId": "listUptimeCheckIncidents",

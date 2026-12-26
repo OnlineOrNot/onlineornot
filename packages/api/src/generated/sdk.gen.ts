@@ -297,6 +297,9 @@ import type {
 	ListTokensData,
 	ListTokensErrors,
 	ListTokensResponses,
+	ListTraceSummariesData,
+	ListTraceSummariesErrors,
+	ListTraceSummariesResponses,
 	ListUptimeCheckIncidentsData,
 	ListUptimeCheckIncidentsErrors,
 	ListUptimeCheckIncidentsResponses,
@@ -609,6 +612,30 @@ export const exportOtlpTraces = <ThrowOnError extends boolean = false>(
 			"Content-Type": "application/json",
 			...options.headers,
 		},
+	});
+
+/**
+ * List trace summaries
+ *
+ * List one summary per trace, newest receipt first. Counts and duration describe only spans received in the filtered window, not the full trace. The window is limited to 30-day retention. A window entirely outside retention returns an empty page.
+ *
+ * Requires LOGS:READ.
+ */
+export const listTraceSummaries = <ThrowOnError extends boolean = false>(
+	options: Options<ListTraceSummariesData, ThrowOnError>,
+): RequestResult<
+	ListTraceSummariesResponses,
+	ListTraceSummariesErrors,
+	ThrowOnError
+> =>
+	(options.client ?? client).get<
+		ListTraceSummariesResponses,
+		ListTraceSummariesErrors,
+		ThrowOnError
+	>({
+		security: [{ scheme: "bearer", type: "http" }],
+		url: "/v1/traces/summaries",
+		...options,
 	});
 
 /**

@@ -1123,6 +1123,41 @@ export const vTraceSearchResponse = v.object({
 	),
 });
 
+export const vTraceSummary = v.strictObject({
+	trace_id: v.pipe(v.string(), v.regex(/^[a-fA-F0-9]{32}$/)),
+	root_span_name: v.nullable(v.string()),
+	root_service: v.nullable(v.string()),
+	service_count_hint: v.picklist(["one", "many"]),
+	span_count: v.pipe(v.number(), v.integer(), v.gtValue(0)),
+	has_error: v.boolean(),
+	started_at: v.pipe(v.string(), v.isoTimestamp()),
+	duration_ms: v.pipe(v.number(), v.minValue(0)),
+	last_received_at: v.pipe(v.string(), v.isoTimestamp()),
+});
+
+export const vTraceSummarySearchResponse = v.object({
+	result: v.strictObject({
+		traces: v.pipe(v.array(vTraceSummary), v.maxLength(100)),
+		next_cursor: v.nullable(v.string()),
+		scanned_bytes: v.pipe(v.number(), v.integer(), v.minValue(0)),
+	}),
+	success: v.boolean(),
+	errors: v.array(
+		v.object({
+			code: v.number(),
+			message: v.string(),
+			type: v.nullish(v.string()),
+		}),
+	),
+	messages: v.array(
+		v.object({
+			code: v.number(),
+			message: v.string(),
+			type: v.nullish(v.string()),
+		}),
+	),
+});
+
 export const vAgentFeedbackOutput = v.object({
 	result: v.object({
 		accepted: v.literal(true),
@@ -2613,6 +2648,7 @@ export const vSearchLogsQuery = v.object({
 	project_id: v.optional(v.union([v.string(), v.picklist(["unassigned"])])),
 	service: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(255))),
 	environment: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(128))),
+	trace_id: v.optional(v.pipe(v.string(), v.regex(/^[a-fA-F0-9]{32}$/))),
 	level: v.optional(
 		v.picklist(["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"]),
 	),
@@ -2772,6 +2808,29 @@ export const vExportOtlpTracesBody = vOtlpTraceExport;
  * OTLP full success, in the request encoding
  */
 export const vExportOtlpTracesResponse = vOtlpTraceExportResponse;
+
+export const vListTraceSummariesHeaders = v.object({
+	"X-OnlineOrNot-Organisation": v.optional(v.string()),
+});
+
+export const vListTraceSummariesQuery = v.object({
+	from: v.pipe(v.string(), v.isoTimestamp()),
+	to: v.pipe(v.string(), v.isoTimestamp()),
+	limit: v.optional(
+		v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(100)),
+		50,
+	),
+	cursor: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(512))),
+	project_id: v.optional(v.union([v.string(), v.picklist(["unassigned"])])),
+	service: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(255))),
+	environment: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(128))),
+	status: v.optional(v.picklist(["error"])),
+});
+
+/**
+ * Matching trace summaries and a continuation cursor
+ */
+export const vListTraceSummariesResponse = vTraceSummarySearchResponse;
 
 export const vSubmitAgentFeedbackBody = vAgentFeedbackInput;
 
