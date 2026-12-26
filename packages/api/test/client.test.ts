@@ -121,7 +121,7 @@ describe("generated client", () => {
 		"serializes telemetry filters for GET $path",
 		async ({ path, search, filters }) => {
 			const repeated = {
-				attribute: ["http.status_code=500", "region=us,east"],
+				attribute: ["http.status_code=500", "region=us,east", "tag=a=b & c"],
 				not_attribute: ["cache.hit=true", "request.id"],
 				not_service: ["worker", "scheduler"],
 				not_environment: ["test", "preview"],
