@@ -745,6 +745,38 @@ export const vLogBatch = v.strictObject({
 	),
 });
 
+export const vLogHistogramResponse = v.object({
+	result: v.strictObject({
+		bucket_seconds: v.picklist([60]),
+		buckets: v.pipe(
+			v.array(
+				v.strictObject({
+					start: v.pipe(v.string(), v.isoTimestamp()),
+					count: v.pipe(v.number(), v.integer(), v.minValue(0)),
+					error_count: v.pipe(v.number(), v.integer(), v.minValue(0)),
+				}),
+			),
+			v.maxLength(200),
+		),
+		scanned_bytes: v.pipe(v.number(), v.integer(), v.minValue(0)),
+	}),
+	success: v.boolean(),
+	errors: v.array(
+		v.object({
+			code: v.number(),
+			message: v.string(),
+			type: v.nullish(v.string()),
+		}),
+	),
+	messages: v.array(
+		v.object({
+			code: v.number(),
+			message: v.string(),
+			type: v.nullish(v.string()),
+		}),
+	),
+});
+
 export const vOtlpTraceExportResponse = v.strictObject({});
 
 export const vOtlpTraceExport = v.object({
@@ -2639,20 +2671,39 @@ export const vSearchLogsHeaders = v.object({
 
 export const vSearchLogsQuery = v.object({
 	from: v.pipe(v.string(), v.isoTimestamp()),
+	project_id: v.optional(v.union([v.string(), v.picklist(["unassigned"])])),
+	service: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(255))),
+	environment: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(128))),
+	trace_id: v.optional(v.pipe(v.string(), v.regex(/^[a-fA-F0-9]{32}$/))),
+	level: v.optional(v.pipe(v.string(), v.maxLength(33))),
+	q: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(256))),
+	span_id: v.optional(v.pipe(v.string(), v.regex(/^[a-fA-F0-9]{16}$/))),
+	attribute: v.optional(
+		v.pipe(v.array(v.string()), v.minLength(1), v.maxLength(8)),
+	),
+	not_attribute: v.optional(
+		v.pipe(v.array(v.string()), v.minLength(1), v.maxLength(8)),
+	),
+	not_service: v.optional(
+		v.pipe(
+			v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(255))),
+			v.minLength(1),
+			v.maxLength(8),
+		),
+	),
+	not_environment: v.optional(
+		v.pipe(
+			v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(128))),
+			v.minLength(1),
+			v.maxLength(8),
+		),
+	),
 	to: v.pipe(v.string(), v.isoTimestamp()),
 	limit: v.optional(
 		v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(100)),
 		50,
 	),
 	cursor: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(512))),
-	project_id: v.optional(v.union([v.string(), v.picklist(["unassigned"])])),
-	service: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(255))),
-	environment: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(128))),
-	trace_id: v.optional(v.pipe(v.string(), v.regex(/^[a-fA-F0-9]{32}$/))),
-	level: v.optional(
-		v.picklist(["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"]),
-	),
-	q: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(256))),
 });
 
 /**
@@ -2735,6 +2786,47 @@ export const vSendLogsResponse = v.object({
 	),
 });
 
+export const vGetLogsHistogramHeaders = v.object({
+	"X-OnlineOrNot-Organisation": v.optional(v.string()),
+});
+
+export const vGetLogsHistogramQuery = v.object({
+	from: v.pipe(v.string(), v.isoTimestamp()),
+	project_id: v.optional(v.union([v.string(), v.picklist(["unassigned"])])),
+	service: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(255))),
+	environment: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(128))),
+	trace_id: v.optional(v.pipe(v.string(), v.regex(/^[a-fA-F0-9]{32}$/))),
+	level: v.optional(v.pipe(v.string(), v.maxLength(33))),
+	q: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(256))),
+	span_id: v.optional(v.pipe(v.string(), v.regex(/^[a-fA-F0-9]{16}$/))),
+	attribute: v.optional(
+		v.pipe(v.array(v.string()), v.minLength(1), v.maxLength(8)),
+	),
+	not_attribute: v.optional(
+		v.pipe(v.array(v.string()), v.minLength(1), v.maxLength(8)),
+	),
+	not_service: v.optional(
+		v.pipe(
+			v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(255))),
+			v.minLength(1),
+			v.maxLength(8),
+		),
+	),
+	not_environment: v.optional(
+		v.pipe(
+			v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(128))),
+			v.minLength(1),
+			v.maxLength(8),
+		),
+	),
+	to: v.pipe(v.string(), v.isoTimestamp()),
+});
+
+/**
+ * UTC buckets and scan metrics
+ */
+export const vGetLogsHistogramResponse = vLogHistogramResponse;
+
 export const vGetLogUsageHeaders = v.object({
 	"X-OnlineOrNot-Organisation": v.optional(v.string()),
 });
@@ -2795,6 +2887,30 @@ export const vSearchTracesQuery = v.object({
 	environment: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(128))),
 	trace_id: v.optional(v.pipe(v.string(), v.regex(/^[a-fA-F0-9]{32}$/))),
 	status_code: v.optional(v.picklist(["0", "1", "2"])),
+	attribute: v.optional(
+		v.pipe(v.array(v.string()), v.minLength(1), v.maxLength(8)),
+	),
+	not_attribute: v.optional(
+		v.pipe(v.array(v.string()), v.minLength(1), v.maxLength(8)),
+	),
+	not_service: v.optional(
+		v.pipe(
+			v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(255))),
+			v.minLength(1),
+			v.maxLength(8),
+		),
+	),
+	not_environment: v.optional(
+		v.pipe(
+			v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(128))),
+			v.minLength(1),
+			v.maxLength(8),
+		),
+	),
+	name: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(256))),
+	min_duration_ms: v.optional(
+		v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(86400000)),
+	),
 });
 
 /**
@@ -2824,6 +2940,30 @@ export const vListTraceSummariesQuery = v.object({
 	project_id: v.optional(v.union([v.string(), v.picklist(["unassigned"])])),
 	service: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(255))),
 	environment: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(128))),
+	attribute: v.optional(
+		v.pipe(v.array(v.string()), v.minLength(1), v.maxLength(8)),
+	),
+	not_attribute: v.optional(
+		v.pipe(v.array(v.string()), v.minLength(1), v.maxLength(8)),
+	),
+	not_service: v.optional(
+		v.pipe(
+			v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(255))),
+			v.minLength(1),
+			v.maxLength(8),
+		),
+	),
+	not_environment: v.optional(
+		v.pipe(
+			v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(128))),
+			v.minLength(1),
+			v.maxLength(8),
+		),
+	),
+	name: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(256))),
+	min_duration_ms: v.optional(
+		v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(86400000)),
+	),
 	status: v.optional(v.picklist(["error"])),
 });
 

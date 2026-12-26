@@ -1,6 +1,6 @@
 {
-	"schema": "https://raw.githubusercontent.com/OnlineOrNot/api-schemas/f563876fce27dbd134af49de5f099dc0256cba64/openapi.json",
-	"count": 141,
+	"schema": "https://raw.githubusercontent.com/OnlineOrNot/api-schemas/850fd3de43bcfa8c00d40f8f2f3784d9bf79e9d5/openapi.json",
+	"count": 142,
 	"operations": [
 		"addProjectTeam",
 		"approveTeamJoinRequest",
@@ -52,6 +52,7 @@
 		"getEnvironmentVariable",
 		"getHeartbeat",
 		"getLogUsage",
+		"getLogsHistogram",
 		"getMaintenanceWindow",
 		"getOrganisationAccessSettings",
 		"getProject",

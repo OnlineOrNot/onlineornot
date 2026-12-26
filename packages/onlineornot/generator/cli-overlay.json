@@ -24,6 +24,10 @@
 			"status": "deferred",
 			"reason": "Not exposed by the current CLI."
 		},
+		"getLogsHistogram": {
+			"status": "deferred",
+			"reason": "Not exposed by the current CLI."
+		},
 		"getLogUsage": {
 			"status": "deferred",
 			"reason": "Not exposed by the current CLI."
