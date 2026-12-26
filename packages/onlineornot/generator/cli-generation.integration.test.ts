@@ -104,7 +104,19 @@ describe("pinned Forge binary and compiled CLI plugin", () => {
 		const coverage = JSON.parse(
 			await readFile(path.join(first, "coverage.json"), "utf8"),
 		);
-		expect(coverage.operations).toHaveLength(140);
+		expect(coverage.operations).toHaveLength(142);
+		expect(coverage.operations).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					operationId: "getLogsHistogram",
+					status: "deferred",
+				}),
+				expect.objectContaining({
+					operationId: "listTraceSummaries",
+					status: "excluded",
+				}),
+			]),
+		);
 		expect(
 			coverage.operations.find(
 				(operation: { operationId: string }) =>
