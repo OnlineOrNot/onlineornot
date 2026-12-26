@@ -1046,6 +1046,44 @@ export type LogBatch = {
 	}>;
 };
 
+export type LogHistogramResponse = {
+	result: {
+		/**
+		 * Bucket width by requested window: 60 seconds up to 2 hours, 600 seconds up to 24 hours, 3,600 seconds up to 7 days, and 86,400 seconds thereafter.
+		 */
+		bucket_seconds: 60;
+		/**
+		 * Only buckets with matching logs, in ascending order by start time.
+		 */
+		buckets: Array<{
+			/**
+			 * Start on a UTC clock boundary. The first bucket can start before from, and buckets at either edge can be partial.
+			 */
+			start: string;
+			count: number;
+			/**
+			 * Number of matching ERROR and FATAL logs in this bucket.
+			 */
+			error_count: number;
+		}>;
+		scanned_bytes: number;
+	};
+	/**
+	 * Whether the API call was successful
+	 */
+	success: boolean;
+	errors: Array<{
+		code: number;
+		message: string;
+		type?: string | null;
+	}>;
+	messages: Array<{
+		code: number;
+		message: string;
+		type?: string | null;
+	}>;
+};
+
 export type OtlpTraceExportResponse = {
 	[key: string]: never;
 };
@@ -1213,6 +1251,58 @@ export type TraceSpan = {
 	dropped_attributes_count: number;
 	dropped_events_count: number;
 	dropped_links_count: number;
+};
+
+export type TraceSummarySearchResponse = {
+	result: {
+		traces: Array<TraceSummary>;
+		next_cursor: string | null;
+		scanned_bytes: number;
+	};
+	/**
+	 * Whether the API call was successful
+	 */
+	success: boolean;
+	errors: Array<{
+		code: number;
+		message: string;
+		type?: string | null;
+	}>;
+	messages: Array<{
+		code: number;
+		message: string;
+		type?: string | null;
+	}>;
+};
+
+export type TraceSummary = {
+	trace_id: string;
+	/**
+	 * Null if the window does not contain a root span.
+	 */
+	root_span_name: string | null;
+	/**
+	 * Null if no root span in the window has a service.
+	 */
+	root_service: string | null;
+	/**
+	 * One means at most one distinct non-null service among spans received in the window. Many means two or more distinct non-null services.
+	 */
+	service_count_hint: "one" | "many";
+	/**
+	 * Number of spans received in the filtered window.
+	 */
+	span_count: number;
+	has_error: boolean;
+	/**
+	 * Earliest start time among spans received in the window, in UTC.
+	 */
+	started_at: string;
+	/**
+	 * Latest end time minus earliest start time, in milliseconds, for spans received in the window.
+	 */
+	duration_ms: number;
+	last_received_at: string;
 };
 
 export type AgentFeedbackOutput = {
@@ -3717,20 +3807,47 @@ export type SearchLogsData = {
 		 * Inclusive server receipt time, in RFC 3339 format.
 		 */
 		from: string;
-		/**
-		 * Exclusive server receipt time, at most one hour after from.
-		 */
-		to: string;
-		limit?: number;
-		cursor?: string;
 		project_id?: string | "unassigned";
 		service?: string;
 		environment?: string;
-		level?: "TRACE" | "DEBUG" | "INFO" | "WARN" | "ERROR" | "FATAL";
+		/**
+		 * Case-insensitive 32-digit hexadecimal trace ID. The ID cannot be all zeros.
+		 */
+		trace_id?: string;
+		/**
+		 * A comma-separated list of 1–6 distinct levels: TRACE, DEBUG, INFO, WARN, ERROR and FATAL.
+		 */
+		level?: string;
 		/**
 		 * Case-insensitive literal substring of the log message.
 		 */
 		q?: string;
+		/**
+		 * Case-insensitive 16-digit hexadecimal span ID. The ID cannot be all zeros.
+		 */
+		span_id?: string;
+		/**
+		 * Repeat key=value to match the JSON value as text, or key to match a present key. For example, key=42 matches both the number 42 and the string "42". Use 1–128 characters in A–Z, a–z, 0–9, underscore, period, colon, slash or hyphen for each key. Values can be empty or up to 256 characters; only the first = separates the key from the value. Use at most 8 entries across attribute and not_attribute.
+		 */
+		attribute?: Array<string>;
+		/**
+		 * Repeat key=value to exclude matches on the JSON value as text, not by JSON type. For example, key=42 excludes both the number 42 and the string "42". Use 1–128 characters in A–Z, a–z, 0–9, underscore, period, colon, slash or hyphen for each key. Values can be empty or up to 256 characters; only the first = separates the key from the value. Use at most 8 entries across attribute and not_attribute.
+		 */
+		not_attribute?: Array<string>;
+		/**
+		 * Repeat up to 8 times to exclude service names.
+		 */
+		not_service?: Array<string>;
+		/**
+		 * Repeat up to 8 times to exclude environments.
+		 */
+		not_environment?: Array<string>;
+		/**
+		 * Exclusive server receipt time, at most 30 days after from.
+		 */
+		to: string;
+		limit?: number;
+		cursor?: string;
 	};
 	url: "/v1/logs";
 };
@@ -3882,6 +3999,103 @@ export type SendLogsResponses = {
 
 export type SendLogsResponse = SendLogsResponses[keyof SendLogsResponses];
 
+export type GetLogsHistogramData = {
+	body?: never;
+	headers?: {
+		/**
+		 * Public organization ID to select from an OAuth grant. Required for grants authorizing multiple organizations. Omit for single-organization grants and API tokens.
+		 */
+		"X-OnlineOrNot-Organisation"?: string;
+	};
+	path?: never;
+	query: {
+		/**
+		 * Inclusive server receipt time, in RFC 3339 format.
+		 */
+		from: string;
+		project_id?: string | "unassigned";
+		service?: string;
+		environment?: string;
+		/**
+		 * Case-insensitive 32-digit hexadecimal trace ID. The ID cannot be all zeros.
+		 */
+		trace_id?: string;
+		/**
+		 * A comma-separated list of 1–6 distinct levels: TRACE, DEBUG, INFO, WARN, ERROR and FATAL.
+		 */
+		level?: string;
+		/**
+		 * Case-insensitive literal substring of the log message.
+		 */
+		q?: string;
+		/**
+		 * Case-insensitive 16-digit hexadecimal span ID. The ID cannot be all zeros.
+		 */
+		span_id?: string;
+		/**
+		 * Repeat key=value to match the JSON value as text, or key to match a present key. For example, key=42 matches both the number 42 and the string "42". Use 1–128 characters in A–Z, a–z, 0–9, underscore, period, colon, slash or hyphen for each key. Values can be empty or up to 256 characters; only the first = separates the key from the value. Use at most 8 entries across attribute and not_attribute.
+		 */
+		attribute?: Array<string>;
+		/**
+		 * Repeat key=value to exclude matches on the JSON value as text, not by JSON type. For example, key=42 excludes both the number 42 and the string "42". Use 1–128 characters in A–Z, a–z, 0–9, underscore, period, colon, slash or hyphen for each key. Values can be empty or up to 256 characters; only the first = separates the key from the value. Use at most 8 entries across attribute and not_attribute.
+		 */
+		not_attribute?: Array<string>;
+		/**
+		 * Repeat up to 8 times to exclude service names.
+		 */
+		not_service?: Array<string>;
+		/**
+		 * Repeat up to 8 times to exclude environments.
+		 */
+		not_environment?: Array<string>;
+		/**
+		 * Exclusive server receipt time, at most 30 days after from.
+		 */
+		to: string;
+	};
+	url: "/v1/logs/histogram";
+};
+
+export type GetLogsHistogramErrors = {
+	/**
+	 * Invalid or unbounded search request
+	 */
+	400: PublicApiErrorResponse;
+	/**
+	 * Missing or invalid credentials
+	 */
+	401: PublicApiErrorResponse;
+	/**
+	 * Insufficient permissions
+	 */
+	403: PublicApiErrorResponse;
+	/**
+	 * Project not found
+	 */
+	404: PublicApiErrorResponse;
+	/**
+	 * Internal server error
+	 */
+	500: PublicApiServerError;
+	/**
+	 * Log search unavailable
+	 */
+	503: PublicApiErrorResponse;
+};
+
+export type GetLogsHistogramError =
+	GetLogsHistogramErrors[keyof GetLogsHistogramErrors];
+
+export type GetLogsHistogramResponses = {
+	/**
+	 * UTC buckets and scan metrics
+	 */
+	200: LogHistogramResponse;
+};
+
+export type GetLogsHistogramResponse =
+	GetLogsHistogramResponses[keyof GetLogsHistogramResponses];
+
 export type GetLogUsageData = {
 	body?: never;
 	headers?: {
@@ -3984,7 +4198,7 @@ export type SearchTracesData = {
 		 */
 		from: string;
 		/**
-		 * Exclusive server receipt time, at most one hour after from.
+		 * Exclusive server receipt time, at most 30 days after from.
 		 */
 		to: string;
 		limit?: number;
@@ -3994,6 +4208,30 @@ export type SearchTracesData = {
 		environment?: string;
 		trace_id?: string;
 		status_code?: "0" | "1" | "2";
+		/**
+		 * Repeat key=value to match the JSON value as text, or key to match a present key. For example, key=42 matches both the number 42 and the string "42". Use 1–128 characters in A–Z, a–z, 0–9, underscore, period, colon, slash or hyphen for each key. Values can be empty or up to 256 characters; only the first = separates the key from the value. Use at most 8 entries across attribute and not_attribute.
+		 */
+		attribute?: Array<string>;
+		/**
+		 * Repeat key=value to exclude matches on the JSON value as text, not by JSON type. For example, key=42 excludes both the number 42 and the string "42". Use 1–128 characters in A–Z, a–z, 0–9, underscore, period, colon, slash or hyphen for each key. Values can be empty or up to 256 characters; only the first = separates the key from the value. Use at most 8 entries across attribute and not_attribute.
+		 */
+		not_attribute?: Array<string>;
+		/**
+		 * Repeat up to 8 times to exclude service names.
+		 */
+		not_service?: Array<string>;
+		/**
+		 * Repeat up to 8 times to exclude environments.
+		 */
+		not_environment?: Array<string>;
+		/**
+		 * Case-insensitive literal substring of a span name.
+		 */
+		name?: string;
+		/**
+		 * Minimum span duration in milliseconds.
+		 */
+		min_duration_ms?: number;
 	};
 	url: "/v1/traces";
 };
@@ -4091,6 +4329,110 @@ export type ExportOtlpTracesResponses = {
 
 export type ExportOtlpTracesResponse =
 	ExportOtlpTracesResponses[keyof ExportOtlpTracesResponses];
+
+export type ListTraceSummariesData = {
+	body?: never;
+	headers?: {
+		/**
+		 * Public organization ID to select from an OAuth grant. Required for grants authorizing multiple organizations. Omit for single-organization grants and API tokens.
+		 */
+		"X-OnlineOrNot-Organisation"?: string;
+	};
+	path?: never;
+	query: {
+		/**
+		 * Inclusive server receipt time, in RFC 3339 format.
+		 */
+		from: string;
+		/**
+		 * Exclusive server receipt time, at most 30 days after from.
+		 */
+		to: string;
+		limit?: number;
+		/**
+		 * Opaque next_cursor from the previous page.
+		 */
+		cursor?: string;
+		project_id?: string | "unassigned";
+		/**
+		 * Match a trace if any span in the filtered window has this service. This filter does not remove other spans from the summary.
+		 */
+		service?: string;
+		/**
+		 * Before grouping, keep only spans in this environment.
+		 */
+		environment?: string;
+		/**
+		 * Repeat key=value to match the JSON value as text, or key to match a present key. For example, key=42 matches both the number 42 and the string "42". Use 1–128 characters in A–Z, a–z, 0–9, underscore, period, colon, slash or hyphen for each key. Values can be empty or up to 256 characters; only the first = separates the key from the value. Use at most 8 entries across attribute and not_attribute.
+		 */
+		attribute?: Array<string>;
+		/**
+		 * Repeat key=value to exclude matches on the JSON value as text, not by JSON type. For example, key=42 excludes both the number 42 and the string "42". Use 1–128 characters in A–Z, a–z, 0–9, underscore, period, colon, slash or hyphen for each key. Values can be empty or up to 256 characters; only the first = separates the key from the value. Use at most 8 entries across attribute and not_attribute.
+		 */
+		not_attribute?: Array<string>;
+		/**
+		 * Repeat up to 8 times. Exclude a trace if any span selected by the window, project, and environment filters has a listed service.
+		 */
+		not_service?: Array<string>;
+		/**
+		 * Repeat up to 8 times to remove spans in these environments before grouping.
+		 */
+		not_environment?: Array<string>;
+		/**
+		 * Match a case-insensitive literal substring of any qualifying span name. Each positive filter can match a different span.
+		 */
+		name?: string;
+		/**
+		 * Minimum trace duration in milliseconds: latest span end minus earliest span start in the filtered window.
+		 */
+		min_duration_ms?: number;
+		/**
+		 * Match traces with at least one error span in the window.
+		 */
+		status?: "error";
+	};
+	url: "/v1/traces/summaries";
+};
+
+export type ListTraceSummariesErrors = {
+	/**
+	 * Invalid or unbounded search request
+	 */
+	400: PublicApiErrorResponse;
+	/**
+	 * Missing or invalid credentials
+	 */
+	401: PublicApiErrorResponse;
+	/**
+	 * Insufficient permissions
+	 */
+	403: PublicApiErrorResponse;
+	/**
+	 * Project not found
+	 */
+	404: PublicApiErrorResponse;
+	/**
+	 * Internal server error
+	 */
+	500: PublicApiServerError;
+	/**
+	 * Trace search unavailable
+	 */
+	503: PublicApiErrorResponse;
+};
+
+export type ListTraceSummariesError =
+	ListTraceSummariesErrors[keyof ListTraceSummariesErrors];
+
+export type ListTraceSummariesResponses = {
+	/**
+	 * Matching trace summaries and a continuation cursor
+	 */
+	200: TraceSummarySearchResponse;
+};
+
+export type ListTraceSummariesResponse =
+	ListTraceSummariesResponses[keyof ListTraceSummariesResponses];
 
 export type SubmitAgentFeedbackData = {
 	body: AgentFeedbackInput;

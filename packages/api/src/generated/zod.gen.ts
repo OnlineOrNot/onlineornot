@@ -638,6 +638,37 @@ export const zLogBatch = z.object({
 		.max(100),
 });
 
+export const zLogHistogramResponse = z.object({
+	result: z.object({
+		bucket_seconds: z.literal(60),
+		buckets: z
+			.array(
+				z.object({
+					start: z.iso.datetime({ offset: true }),
+					count: z.int().gte(0),
+					error_count: z.int().gte(0),
+				}),
+			)
+			.max(200),
+		scanned_bytes: z.int().gte(0),
+	}),
+	success: z.boolean(),
+	errors: z.array(
+		z.object({
+			code: z.number(),
+			message: z.string(),
+			type: z.string().nullish(),
+		}),
+	),
+	messages: z.array(
+		z.object({
+			code: z.number(),
+			message: z.string(),
+			type: z.string().nullish(),
+		}),
+	),
+});
+
 export const zOtlpTraceExportResponse = z.record(z.string(), z.never());
 
 export const zOtlpTraceExport = z.object({
@@ -879,6 +910,41 @@ export const zTraceSpan = z.object({
 export const zTraceSearchResponse = z.object({
 	result: z.object({
 		spans: z.array(zTraceSpan),
+		next_cursor: z.string().nullable(),
+		scanned_bytes: z.int().gte(0),
+	}),
+	success: z.boolean(),
+	errors: z.array(
+		z.object({
+			code: z.number(),
+			message: z.string(),
+			type: z.string().nullish(),
+		}),
+	),
+	messages: z.array(
+		z.object({
+			code: z.number(),
+			message: z.string(),
+			type: z.string().nullish(),
+		}),
+	),
+});
+
+export const zTraceSummary = z.object({
+	trace_id: z.string().regex(/^[a-fA-F0-9]{32}$/),
+	root_span_name: z.string().nullable(),
+	root_service: z.string().nullable(),
+	service_count_hint: z.enum(["one", "many"]),
+	span_count: z.int().gt(0),
+	has_error: z.boolean(),
+	started_at: z.iso.datetime({ offset: true }),
+	duration_ms: z.number().gte(0),
+	last_received_at: z.iso.datetime({ offset: true }),
+});
+
+export const zTraceSummarySearchResponse = z.object({
+	result: z.object({
+		traces: z.array(zTraceSummary).max(100),
 		next_cursor: z.string().nullable(),
 		scanned_bytes: z.int().gte(0),
 	}),
@@ -2211,16 +2277,26 @@ export const zSearchLogsHeaders = z.object({
 
 export const zSearchLogsQuery = z.object({
 	from: z.iso.datetime({ offset: true }),
-	to: z.iso.datetime({ offset: true }),
-	limit: z.int().gte(1).lte(100).optional().default(50),
-	cursor: z.string().min(1).max(512).optional(),
 	project_id: z.union([z.string(), z.enum(["unassigned"])]).optional(),
 	service: z.string().min(1).max(255).optional(),
 	environment: z.string().min(1).max(128).optional(),
-	level: z
-		.enum(["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"])
+	trace_id: z
+		.string()
+		.regex(/^[a-fA-F0-9]{32}$/)
 		.optional(),
+	level: z.string().max(33).optional(),
 	q: z.string().min(1).max(256).optional(),
+	span_id: z
+		.string()
+		.regex(/^[a-fA-F0-9]{16}$/)
+		.optional(),
+	attribute: z.array(z.string()).min(1).max(8).optional(),
+	not_attribute: z.array(z.string()).min(1).max(8).optional(),
+	not_service: z.array(z.string().min(1).max(255)).min(1).max(8).optional(),
+	not_environment: z.array(z.string().min(1).max(128)).min(1).max(8).optional(),
+	to: z.iso.datetime({ offset: true }),
+	limit: z.int().gte(1).lte(100).optional().default(50),
+	cursor: z.string().min(1).max(512).optional(),
 });
 
 /**
@@ -2292,6 +2368,37 @@ export const zSendLogsResponse = z.object({
 	),
 });
 
+export const zGetLogsHistogramHeaders = z.object({
+	"X-OnlineOrNot-Organisation": z.string().optional(),
+});
+
+export const zGetLogsHistogramQuery = z.object({
+	from: z.iso.datetime({ offset: true }),
+	project_id: z.union([z.string(), z.enum(["unassigned"])]).optional(),
+	service: z.string().min(1).max(255).optional(),
+	environment: z.string().min(1).max(128).optional(),
+	trace_id: z
+		.string()
+		.regex(/^[a-fA-F0-9]{32}$/)
+		.optional(),
+	level: z.string().max(33).optional(),
+	q: z.string().min(1).max(256).optional(),
+	span_id: z
+		.string()
+		.regex(/^[a-fA-F0-9]{16}$/)
+		.optional(),
+	attribute: z.array(z.string()).min(1).max(8).optional(),
+	not_attribute: z.array(z.string()).min(1).max(8).optional(),
+	not_service: z.array(z.string().min(1).max(255)).min(1).max(8).optional(),
+	not_environment: z.array(z.string().min(1).max(128)).min(1).max(8).optional(),
+	to: z.iso.datetime({ offset: true }),
+});
+
+/**
+ * UTC buckets and scan metrics
+ */
+export const zGetLogsHistogramResponse = zLogHistogramResponse;
+
 export const zGetLogUsageHeaders = z.object({
 	"X-OnlineOrNot-Organisation": z.string().optional(),
 });
@@ -2352,6 +2459,12 @@ export const zSearchTracesQuery = z.object({
 		.regex(/^[a-fA-F0-9]{32}$/)
 		.optional(),
 	status_code: z.enum(["0", "1", "2"]).optional(),
+	attribute: z.array(z.string()).min(1).max(8).optional(),
+	not_attribute: z.array(z.string()).min(1).max(8).optional(),
+	not_service: z.array(z.string().min(1).max(255)).min(1).max(8).optional(),
+	not_environment: z.array(z.string().min(1).max(128)).min(1).max(8).optional(),
+	name: z.string().min(1).max(256).optional(),
+	min_duration_ms: z.int().gte(1).lte(86400000).optional(),
 });
 
 /**
@@ -2365,6 +2478,32 @@ export const zExportOtlpTracesBody = zOtlpTraceExport;
  * OTLP full success, in the request encoding
  */
 export const zExportOtlpTracesResponse = zOtlpTraceExportResponse;
+
+export const zListTraceSummariesHeaders = z.object({
+	"X-OnlineOrNot-Organisation": z.string().optional(),
+});
+
+export const zListTraceSummariesQuery = z.object({
+	from: z.iso.datetime({ offset: true }),
+	to: z.iso.datetime({ offset: true }),
+	limit: z.int().gte(1).lte(100).optional().default(50),
+	cursor: z.string().min(1).max(512).optional(),
+	project_id: z.union([z.string(), z.enum(["unassigned"])]).optional(),
+	service: z.string().min(1).max(255).optional(),
+	environment: z.string().min(1).max(128).optional(),
+	attribute: z.array(z.string()).min(1).max(8).optional(),
+	not_attribute: z.array(z.string()).min(1).max(8).optional(),
+	not_service: z.array(z.string().min(1).max(255)).min(1).max(8).optional(),
+	not_environment: z.array(z.string().min(1).max(128)).min(1).max(8).optional(),
+	name: z.string().min(1).max(256).optional(),
+	min_duration_ms: z.int().gte(1).lte(86400000).optional(),
+	status: z.enum(["error"]).optional(),
+});
+
+/**
+ * Matching trace summaries and a continuation cursor
+ */
+export const zListTraceSummariesResponse = zTraceSummarySearchResponse;
 
 export const zSubmitAgentFeedbackBody = zAgentFeedbackInput;
 

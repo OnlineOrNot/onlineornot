@@ -5,13 +5,17 @@ import {
 	createClient,
 	createProject,
 	getHeartbeat,
+	getLogsHistogram,
 	listChecks,
 	listEnvironmentVariables,
 	listHeartbeats,
 	listMaintenanceWindows,
+	listTraceSummaries,
 	listWebhooks,
 	pingHeartbeat,
 	pingHeartbeatGet,
+	searchLogs,
+	searchTraces,
 	updateCheck,
 	updateProject,
 	type CheckListItem,
@@ -92,6 +96,60 @@ describe("generated client", () => {
 			},
 		);
 	});
+
+	const logFilters = {
+		level: "ERROR,FATAL",
+		trace_id: "0123456789abcdef0123456789abcdef",
+		span_id: "0123456789abcdef",
+	};
+	const traceFilters = { name: "GET /checks", min_duration_ms: 125 };
+
+	it.each([
+		{ path: "/v1/logs", search: searchLogs, filters: logFilters },
+		{
+			path: "/v1/logs/histogram",
+			search: getLogsHistogram,
+			filters: logFilters,
+		},
+		{ path: "/v1/traces", search: searchTraces, filters: traceFilters },
+		{
+			path: "/v1/traces/summaries",
+			search: listTraceSummaries,
+			filters: traceFilters,
+		},
+	])(
+		"serializes telemetry filters for GET $path",
+		async ({ path, search, filters }) => {
+			const repeated = {
+				attribute: ["http.status_code=500", "region=us,east"],
+				not_attribute: ["cache.hit=true", "request.id"],
+				not_service: ["worker", "scheduler"],
+				not_environment: ["test", "preview"],
+			};
+			const single = {
+				from: "2026-11-01T00:00:00Z",
+				to: "2026-12-01T00:00:00Z",
+				...filters,
+			};
+			let request: Request | undefined;
+			await search({
+				query: { ...repeated, ...single },
+				fetch: async (input) => {
+					request = input instanceof Request ? input : new Request(input);
+					return ok();
+				},
+			});
+			const url = request && new URL(request.url);
+			expect(request?.method).toBe("GET");
+			expect(url?.pathname).toBe(path);
+			for (const [key, values] of Object.entries(repeated)) {
+				expect(url?.searchParams.getAll(key)).toEqual(values);
+			}
+			for (const [key, value] of Object.entries(single)) {
+				expect(url?.searchParams.getAll(key)).toEqual([String(value)]);
+			}
+		},
+	);
 
 	it("preserves project name conflict error envelopes", async () => {
 		expectTypeOf<

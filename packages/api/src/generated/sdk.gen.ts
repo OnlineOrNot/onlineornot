@@ -156,6 +156,9 @@ import type {
 	GetHeartbeatData,
 	GetHeartbeatErrors,
 	GetHeartbeatResponses,
+	GetLogsHistogramData,
+	GetLogsHistogramErrors,
+	GetLogsHistogramResponses,
 	GetLogUsageData,
 	GetLogUsageErrors,
 	GetLogUsageResponses,
@@ -297,6 +300,9 @@ import type {
 	ListTokensData,
 	ListTokensErrors,
 	ListTokensResponses,
+	ListTraceSummariesData,
+	ListTraceSummariesErrors,
+	ListTraceSummariesResponses,
 	ListUptimeCheckIncidentsData,
 	ListUptimeCheckIncidentsErrors,
 	ListUptimeCheckIncidentsResponses,
@@ -506,7 +512,7 @@ export const exportOtlpLogs = <ThrowOnError extends boolean = false>(
 /**
  * Search logs
  *
- * Search logs by receipt time.
+ * Search logs by receipt time. Logs are searchable for 30 days. Filters are combined with AND; any requested level can match. Attribute filters check native attributes, OTLP log attributes, and OTLP resource attributes.
  *
  * Requires LOGS:READ.
  */
@@ -546,6 +552,30 @@ export const sendLogs = <ThrowOnError extends boolean = false>(
 	});
 
 /**
+ * Get a log histogram
+ *
+ * Count matching logs by UTC receipt time. Logs are searchable for 30 days. Only buckets with matching logs are returned. Bucket starts align to UTC clock boundaries, independently of from. The first and last buckets can be partial. The requested window sets the bucket width: 60 seconds up to 2 hours, 600 seconds up to 24 hours, 3,600 seconds up to 7 days, and 86,400 seconds for longer windows. The error count includes ERROR and FATAL logs.
+ *
+ * Requires LOGS:READ.
+ */
+export const getLogsHistogram = <ThrowOnError extends boolean = false>(
+	options: Options<GetLogsHistogramData, ThrowOnError>,
+): RequestResult<
+	GetLogsHistogramResponses,
+	GetLogsHistogramErrors,
+	ThrowOnError
+> =>
+	(options.client ?? client).get<
+		GetLogsHistogramResponses,
+		GetLogsHistogramErrors,
+		ThrowOnError
+	>({
+		security: [{ scheme: "bearer", type: "http" }],
+		url: "/v1/logs/histogram",
+		...options,
+	});
+
+/**
  * Read log and span usage
  *
  * Read separate accepted log-byte and span allowances, plus shared USD pay-as-you-go spending, for the current billing month.
@@ -568,7 +598,7 @@ export const getLogUsage = <ThrowOnError extends boolean = false>(
 /**
  * Search spans
  *
- * Search spans by receipt time, optionally filtered to a trace ID. Spans have a separate five-million monthly allowance; logs and spans share an optional pay-as-you-go budget and 30-day retention.
+ * Search spans by receipt time. Spans are searchable for 30 days. All filters apply to the same span. Attribute filters check span and resource attributes. Spans have a separate five-million monthly allowance and share an optional pay-as-you-go budget with logs.
  *
  * Requires LOGS:READ.
  */
@@ -609,6 +639,30 @@ export const exportOtlpTraces = <ThrowOnError extends boolean = false>(
 			"Content-Type": "application/json",
 			...options.headers,
 		},
+	});
+
+/**
+ * List trace summaries
+ *
+ * List one summary per trace, newest receipt first. Spans are searchable for 30 days. The receipt window, project, and environment filters select which spans contribute to the count and duration. For the remaining filters, each positive span filter can match a different span in the selected set. A trace is excluded if any selected span matches not_service or not_attribute. The minimum duration applies to the trace in the selected set, not to individual spans. A window entirely outside retention returns an empty page.
+ *
+ * Requires LOGS:READ.
+ */
+export const listTraceSummaries = <ThrowOnError extends boolean = false>(
+	options: Options<ListTraceSummariesData, ThrowOnError>,
+): RequestResult<
+	ListTraceSummariesResponses,
+	ListTraceSummariesErrors,
+	ThrowOnError
+> =>
+	(options.client ?? client).get<
+		ListTraceSummariesResponses,
+		ListTraceSummariesErrors,
+		ThrowOnError
+	>({
+		security: [{ scheme: "bearer", type: "http" }],
+		url: "/v1/traces/summaries",
+		...options,
 	});
 
 /**
@@ -733,7 +787,7 @@ export const listTokens = <ThrowOnError extends boolean = false>(
  * - Project scope applies only to sending; other grants remain organisation-wide.
  * - Issuing LOGS:SEND requires LOGS:EDIT or explicit LOGS:SEND delegation authority in addition to API_TOKENS:EDIT for bearer callers. LOGS:EDIT itself does not authorize sending logs.
  * - Project scope is fixed at creation. Revoke and replace the token to change it. A sending credential with API_TOKENS:EDIT may delegate sending only to its own project unless it also holds organisation-wide LOGS:EDIT.
- * - Logs grants are available to authorized callers in every organisation. Ingestion and search are not available yet.
+ * - Logs grants are available to authorized callers in every organisation. LOGS:SEND sends logs (plain JSON or OTLP) and traces (OTLP JSON or protobuf); LOGS:READ searches logs and traces and reads ingestion usage.
  *
  * Example requirements:
  * - Read permissions: API_TOKENS:EDIT and UPTIME_CHECKS:READ (or UPTIME_CHECKS:EDIT).
