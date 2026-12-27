@@ -640,7 +640,12 @@ export const zLogBatch = z.object({
 
 export const zLogHistogramResponse = z.object({
 	result: z.object({
-		bucket_seconds: z.literal(60),
+		bucket_seconds: z.union([
+			z.literal(60),
+			z.literal(600),
+			z.literal(3600),
+			z.literal(86400),
+		]),
 		buckets: z
 			.array(
 				z.object({
