@@ -1051,7 +1051,7 @@ export type LogHistogramResponse = {
 		/**
 		 * Bucket width by requested window: 60 seconds up to 2 hours, 600 seconds up to 24 hours, 3,600 seconds up to 7 days, and 86,400 seconds thereafter.
 		 */
-		bucket_seconds: 60;
+		bucket_seconds: 60 | 600 | 3600 | 86400;
 		/**
 		 * Only buckets with matching logs, in ascending order by start time.
 		 */

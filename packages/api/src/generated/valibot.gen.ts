@@ -747,7 +747,7 @@ export const vLogBatch = v.strictObject({
 
 export const vLogHistogramResponse = v.object({
 	result: v.strictObject({
-		bucket_seconds: v.picklist([60]),
+		bucket_seconds: v.picklist([60, 600, 3600, 86400]),
 		buckets: v.pipe(
 			v.array(
 				v.strictObject({
