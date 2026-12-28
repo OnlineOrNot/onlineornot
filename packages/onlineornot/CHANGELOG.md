@@ -1,5 +1,16 @@
 # onlineornot
 
+## 2.2.1
+
+### Patch Changes
+
+- [#160](https://github.com/OnlineOrNot/onlineornot/pull/160) [`374c0ba`](https://github.com/OnlineOrNot/onlineornot/commit/374c0baff7fa03c7b90a1abb70578ca378e076fb) Thanks [@dolly-session-bot](https://github.com/apps/dolly-session-bot)! - docs: Refresh the published command catalog
+
+  The `onlineornot cli commands` catalog now reflects the public schema snapshot and describes the log and trace permissions for `onlineornot tokens create`. No commands or flags are added.
+
+- Updated dependencies [[`374c0ba`](https://github.com/OnlineOrNot/onlineornot/commit/374c0baff7fa03c7b90a1abb70578ca378e076fb)]:
+  - @onlineornot/api@0.16.0
+
 ## 2.2.0
 
 ### Minor Changes

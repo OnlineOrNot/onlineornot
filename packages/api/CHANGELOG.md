@@ -1,5 +1,13 @@
 # @onlineornot/api
 
+## 0.16.0
+
+### Minor Changes
+
+- [#160](https://github.com/OnlineOrNot/onlineornot/pull/160) [`374c0ba`](https://github.com/OnlineOrNot/onlineornot/commit/374c0baff7fa03c7b90a1abb70578ca378e076fb) Thanks [@dolly-session-bot](https://github.com/apps/dolly-session-bot)! - feature: Add `getLogsHistogram` and `listTraceSummaries`
+
+  Log and trace search support 30-day windows and repeatable attribute and exclusion filters. Log search accepts `trace_id`, `span_id`, and a comma-separated `level` value. Span search and trace summaries accept `name` and `min_duration_ms`.
+
 ## 0.15.0
 
 ### Minor Changes
