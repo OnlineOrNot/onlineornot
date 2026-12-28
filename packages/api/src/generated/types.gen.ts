@@ -1049,15 +1049,15 @@ export type LogBatch = {
 export type LogHistogramResponse = {
 	result: {
 		/**
-		 * Bucket width by requested window: 60 seconds up to 2 hours, 600 seconds up to 24 hours, 3,600 seconds up to 7 days, and 86,400 seconds thereafter.
+		 * Bucket width in seconds.
 		 */
 		bucket_seconds: 60 | 600 | 3600 | 86400;
 		/**
-		 * Only buckets with matching logs, in ascending order by start time.
+		 * Buckets that contain logs, earliest first. Empty buckets are omitted.
 		 */
 		buckets: Array<{
 			/**
-			 * Start on a UTC clock boundary. The first bucket can start before from, and buckets at either edge can be partial.
+			 * Bucket start time in UTC.
 			 */
 			start: string;
 			count: number;
@@ -1286,20 +1286,20 @@ export type TraceSummary = {
 	 */
 	root_service: string | null;
 	/**
-	 * One means at most one distinct non-null service among spans received in the window. Many means two or more distinct non-null services.
+	 * one when the trace's spans come from at most one named service, many when they come from two or more.
 	 */
 	service_count_hint: "one" | "many";
 	/**
-	 * Number of spans received in the filtered window.
+	 * Number of spans in the trace within the time range.
 	 */
 	span_count: number;
 	has_error: boolean;
 	/**
-	 * Earliest start time among spans received in the window, in UTC.
+	 * Earliest span start time in UTC.
 	 */
 	started_at: string;
 	/**
-	 * Latest end time minus earliest start time, in milliseconds, for spans received in the window.
+	 * Milliseconds from the earliest span start to the latest span end.
 	 */
 	duration_ms: number;
 	last_received_at: string;
@@ -3804,34 +3804,34 @@ export type SearchLogsData = {
 	path?: never;
 	query: {
 		/**
-		 * Inclusive server receipt time, in RFC 3339 format.
+		 * Start of the time range (RFC 3339, inclusive). Entries are filtered by the time they were received.
 		 */
 		from: string;
 		project_id?: string | "unassigned";
 		service?: string;
 		environment?: string;
 		/**
-		 * Case-insensitive 32-digit hexadecimal trace ID. The ID cannot be all zeros.
+		 * Trace ID: 32 hexadecimal digits.
 		 */
 		trace_id?: string;
 		/**
-		 * A comma-separated list of 1–6 distinct levels: TRACE, DEBUG, INFO, WARN, ERROR and FATAL.
+		 * Comma-separated levels: TRACE, DEBUG, INFO, WARN, ERROR, FATAL. Any listed level can match.
 		 */
 		level?: string;
 		/**
-		 * Case-insensitive literal substring of the log message.
+		 * Case-insensitive substring of the log message.
 		 */
 		q?: string;
 		/**
-		 * Case-insensitive 16-digit hexadecimal span ID. The ID cannot be all zeros.
+		 * Span ID: 16 hexadecimal digits.
 		 */
 		span_id?: string;
 		/**
-		 * Repeat key=value to match the JSON value as text, or key to match a present key. For example, key=42 matches both the number 42 and the string "42". Use 1–128 characters in A–Z, a–z, 0–9, underscore, period, colon, slash or hyphen for each key. Values can be empty or up to 256 characters; only the first = separates the key from the value. Use at most 8 entries across attribute and not_attribute.
+		 * Use key=value to match a value, or key alone to match any entry that has the key. Values are compared as text. Repeat for more filters, up to 8 across attribute and not_attribute.
 		 */
 		attribute?: Array<string>;
 		/**
-		 * Repeat key=value to exclude matches on the JSON value as text, not by JSON type. For example, key=42 excludes both the number 42 and the string "42". Use 1–128 characters in A–Z, a–z, 0–9, underscore, period, colon, slash or hyphen for each key. Values can be empty or up to 256 characters; only the first = separates the key from the value. Use at most 8 entries across attribute and not_attribute.
+		 * Use key=value to exclude entries where that key has that value. Values are compared as text. Repeat for more filters, up to 8 across attribute and not_attribute.
 		 */
 		not_attribute?: Array<string>;
 		/**
@@ -3843,10 +3843,13 @@ export type SearchLogsData = {
 		 */
 		not_environment?: Array<string>;
 		/**
-		 * Exclusive server receipt time, at most 30 days after from.
+		 * End of the time range (RFC 3339, exclusive), at most 30 days after from.
 		 */
 		to: string;
 		limit?: number;
+		/**
+		 * next_cursor from the previous page.
+		 */
 		cursor?: string;
 	};
 	url: "/v1/logs";
@@ -3854,7 +3857,7 @@ export type SearchLogsData = {
 
 export type SearchLogsErrors = {
 	/**
-	 * Invalid or unbounded search request
+	 * Invalid request
 	 */
 	400: PublicApiErrorResponse;
 	/**
@@ -3883,7 +3886,7 @@ export type SearchLogsError = SearchLogsErrors[keyof SearchLogsErrors];
 
 export type SearchLogsResponses = {
 	/**
-	 * Matching logs and a continuation cursor
+	 * A page of matching logs
 	 */
 	200: {
 		result: {
@@ -4010,34 +4013,34 @@ export type GetLogsHistogramData = {
 	path?: never;
 	query: {
 		/**
-		 * Inclusive server receipt time, in RFC 3339 format.
+		 * Start of the time range (RFC 3339, inclusive). Entries are filtered by the time they were received.
 		 */
 		from: string;
 		project_id?: string | "unassigned";
 		service?: string;
 		environment?: string;
 		/**
-		 * Case-insensitive 32-digit hexadecimal trace ID. The ID cannot be all zeros.
+		 * Trace ID: 32 hexadecimal digits.
 		 */
 		trace_id?: string;
 		/**
-		 * A comma-separated list of 1–6 distinct levels: TRACE, DEBUG, INFO, WARN, ERROR and FATAL.
+		 * Comma-separated levels: TRACE, DEBUG, INFO, WARN, ERROR, FATAL. Any listed level can match.
 		 */
 		level?: string;
 		/**
-		 * Case-insensitive literal substring of the log message.
+		 * Case-insensitive substring of the log message.
 		 */
 		q?: string;
 		/**
-		 * Case-insensitive 16-digit hexadecimal span ID. The ID cannot be all zeros.
+		 * Span ID: 16 hexadecimal digits.
 		 */
 		span_id?: string;
 		/**
-		 * Repeat key=value to match the JSON value as text, or key to match a present key. For example, key=42 matches both the number 42 and the string "42". Use 1–128 characters in A–Z, a–z, 0–9, underscore, period, colon, slash or hyphen for each key. Values can be empty or up to 256 characters; only the first = separates the key from the value. Use at most 8 entries across attribute and not_attribute.
+		 * Use key=value to match a value, or key alone to match any entry that has the key. Values are compared as text. Repeat for more filters, up to 8 across attribute and not_attribute.
 		 */
 		attribute?: Array<string>;
 		/**
-		 * Repeat key=value to exclude matches on the JSON value as text, not by JSON type. For example, key=42 excludes both the number 42 and the string "42". Use 1–128 characters in A–Z, a–z, 0–9, underscore, period, colon, slash or hyphen for each key. Values can be empty or up to 256 characters; only the first = separates the key from the value. Use at most 8 entries across attribute and not_attribute.
+		 * Use key=value to exclude entries where that key has that value. Values are compared as text. Repeat for more filters, up to 8 across attribute and not_attribute.
 		 */
 		not_attribute?: Array<string>;
 		/**
@@ -4049,7 +4052,7 @@ export type GetLogsHistogramData = {
 		 */
 		not_environment?: Array<string>;
 		/**
-		 * Exclusive server receipt time, at most 30 days after from.
+		 * End of the time range (RFC 3339, exclusive), at most 30 days after from.
 		 */
 		to: string;
 	};
@@ -4058,7 +4061,7 @@ export type GetLogsHistogramData = {
 
 export type GetLogsHistogramErrors = {
 	/**
-	 * Invalid or unbounded search request
+	 * Invalid request
 	 */
 	400: PublicApiErrorResponse;
 	/**
@@ -4088,7 +4091,7 @@ export type GetLogsHistogramError =
 
 export type GetLogsHistogramResponses = {
 	/**
-	 * UTC buckets and scan metrics
+	 * Log counts by time bucket
 	 */
 	200: LogHistogramResponse;
 };
@@ -4136,18 +4139,18 @@ export type GetLogUsageError = GetLogUsageErrors[keyof GetLogUsageErrors];
 
 export type GetLogUsageResponses = {
 	/**
-	 * Current log usage and allowance
+	 * Current log and span usage
 	 */
 	200: {
 		result: {
 			period_start: string;
 			period_end: string;
 			/**
-			 * Accepted uncompressed log bytes, including metadata; excludes spans.
+			 * Uncompressed bytes for accepted logs, including metadata.
 			 */
 			used_bytes: number;
 			/**
-			 * Accepted log records; excludes spans.
+			 * Number of accepted logs.
 			 */
 			used_records: number;
 			used_spans: number;
@@ -4194,14 +4197,17 @@ export type SearchTracesData = {
 	path?: never;
 	query: {
 		/**
-		 * Inclusive server receipt time, in RFC 3339 format.
+		 * Start of the time range (RFC 3339, inclusive). Entries are filtered by the time they were received.
 		 */
 		from: string;
 		/**
-		 * Exclusive server receipt time, at most 30 days after from.
+		 * End of the time range (RFC 3339, exclusive), at most 30 days after from.
 		 */
 		to: string;
 		limit?: number;
+		/**
+		 * next_cursor from the previous page.
+		 */
 		cursor?: string;
 		project_id?: string | "unassigned";
 		service?: string;
@@ -4209,11 +4215,11 @@ export type SearchTracesData = {
 		trace_id?: string;
 		status_code?: "0" | "1" | "2";
 		/**
-		 * Repeat key=value to match the JSON value as text, or key to match a present key. For example, key=42 matches both the number 42 and the string "42". Use 1–128 characters in A–Z, a–z, 0–9, underscore, period, colon, slash or hyphen for each key. Values can be empty or up to 256 characters; only the first = separates the key from the value. Use at most 8 entries across attribute and not_attribute.
+		 * Use key=value to match a value, or key alone to match any entry that has the key. Values are compared as text. Repeat for more filters, up to 8 across attribute and not_attribute.
 		 */
 		attribute?: Array<string>;
 		/**
-		 * Repeat key=value to exclude matches on the JSON value as text, not by JSON type. For example, key=42 excludes both the number 42 and the string "42". Use 1–128 characters in A–Z, a–z, 0–9, underscore, period, colon, slash or hyphen for each key. Values can be empty or up to 256 characters; only the first = separates the key from the value. Use at most 8 entries across attribute and not_attribute.
+		 * Use key=value to exclude entries where that key has that value. Values are compared as text. Repeat for more filters, up to 8 across attribute and not_attribute.
 		 */
 		not_attribute?: Array<string>;
 		/**
@@ -4225,7 +4231,7 @@ export type SearchTracesData = {
 		 */
 		not_environment?: Array<string>;
 		/**
-		 * Case-insensitive literal substring of a span name.
+		 * Case-insensitive substring of the span name.
 		 */
 		name?: string;
 		/**
@@ -4238,7 +4244,7 @@ export type SearchTracesData = {
 
 export type SearchTracesErrors = {
 	/**
-	 * Invalid or unbounded search request
+	 * Invalid request
 	 */
 	400: PublicApiErrorResponse;
 	/**
@@ -4267,7 +4273,7 @@ export type SearchTracesError = SearchTracesErrors[keyof SearchTracesErrors];
 
 export type SearchTracesResponses = {
 	/**
-	 * Matching spans and a continuation cursor
+	 * A page of matching spans
 	 */
 	200: TraceSearchResponse;
 };
@@ -4341,49 +4347,49 @@ export type ListTraceSummariesData = {
 	path?: never;
 	query: {
 		/**
-		 * Inclusive server receipt time, in RFC 3339 format.
+		 * Start of the time range (RFC 3339, inclusive). Entries are filtered by the time they were received.
 		 */
 		from: string;
 		/**
-		 * Exclusive server receipt time, at most 30 days after from.
+		 * End of the time range (RFC 3339, exclusive), at most 30 days after from.
 		 */
 		to: string;
 		limit?: number;
 		/**
-		 * Opaque next_cursor from the previous page.
+		 * next_cursor from the previous page.
 		 */
 		cursor?: string;
 		project_id?: string | "unassigned";
 		/**
-		 * Match a trace if any span in the filtered window has this service. This filter does not remove other spans from the summary.
+		 * Match traces with at least one span from this service.
 		 */
 		service?: string;
 		/**
-		 * Before grouping, keep only spans in this environment.
+		 * Include only spans in this environment.
 		 */
 		environment?: string;
 		/**
-		 * Repeat key=value to match the JSON value as text, or key to match a present key. For example, key=42 matches both the number 42 and the string "42". Use 1–128 characters in A–Z, a–z, 0–9, underscore, period, colon, slash or hyphen for each key. Values can be empty or up to 256 characters; only the first = separates the key from the value. Use at most 8 entries across attribute and not_attribute.
+		 * Use key=value to match a value, or key alone to match any entry that has the key. Values are compared as text. Repeat for more filters, up to 8 across attribute and not_attribute.
 		 */
 		attribute?: Array<string>;
 		/**
-		 * Repeat key=value to exclude matches on the JSON value as text, not by JSON type. For example, key=42 excludes both the number 42 and the string "42". Use 1–128 characters in A–Z, a–z, 0–9, underscore, period, colon, slash or hyphen for each key. Values can be empty or up to 256 characters; only the first = separates the key from the value. Use at most 8 entries across attribute and not_attribute.
+		 * Use key=value to exclude entries where that key has that value. Values are compared as text. Repeat for more filters, up to 8 across attribute and not_attribute.
 		 */
 		not_attribute?: Array<string>;
 		/**
-		 * Repeat up to 8 times. Exclude a trace if any span selected by the window, project, and environment filters has a listed service.
+		 * Repeat up to 8 times. Excludes traces that have a span from a listed service.
 		 */
 		not_service?: Array<string>;
 		/**
-		 * Repeat up to 8 times to remove spans in these environments before grouping.
+		 * Repeat up to 8 times to exclude spans in these environments.
 		 */
 		not_environment?: Array<string>;
 		/**
-		 * Match a case-insensitive literal substring of any qualifying span name. Each positive filter can match a different span.
+		 * Case-insensitive substring of any span name in the trace.
 		 */
 		name?: string;
 		/**
-		 * Minimum trace duration in milliseconds: latest span end minus earliest span start in the filtered window.
+		 * Minimum trace duration in milliseconds.
 		 */
 		min_duration_ms?: number;
 		/**
@@ -4396,7 +4402,7 @@ export type ListTraceSummariesData = {
 
 export type ListTraceSummariesErrors = {
 	/**
-	 * Invalid or unbounded search request
+	 * Invalid request
 	 */
 	400: PublicApiErrorResponse;
 	/**
@@ -4426,7 +4432,7 @@ export type ListTraceSummariesError =
 
 export type ListTraceSummariesResponses = {
 	/**
-	 * Matching trace summaries and a continuation cursor
+	 * A page of matching trace summaries
 	 */
 	200: TraceSummarySearchResponse;
 };

@@ -512,7 +512,7 @@ export const exportOtlpLogs = <ThrowOnError extends boolean = false>(
 /**
  * Search logs
  *
- * Search logs by receipt time. Logs are searchable for 30 days. Filters are combined with AND; any requested level can match. Attribute filters check native attributes, OTLP log attributes, and OTLP resource attributes.
+ * Logs are searchable for 30 days. Results must match all filters.
  *
  * Requires LOGS:READ.
  */
@@ -554,7 +554,7 @@ export const sendLogs = <ThrowOnError extends boolean = false>(
 /**
  * Get a log histogram
  *
- * Count matching logs by UTC receipt time. Logs are searchable for 30 days. Only buckets with matching logs are returned. Bucket starts align to UTC clock boundaries, independently of from. The first and last buckets can be partial. The requested window sets the bucket width: 60 seconds up to 2 hours, 600 seconds up to 24 hours, 3,600 seconds up to 7 days, and 86,400 seconds for longer windows. The error count includes ERROR and FATAL logs.
+ * Count matching logs over time. Bucket widths are 60 seconds for ranges up to 2 hours, 600 seconds up to 24 hours, 3,600 seconds up to 7 days, and 86,400 seconds for longer ranges.
  *
  * Requires LOGS:READ.
  */
@@ -578,7 +578,7 @@ export const getLogsHistogram = <ThrowOnError extends boolean = false>(
 /**
  * Read log and span usage
  *
- * Read separate accepted log-byte and span allowances, plus shared USD pay-as-you-go spending, for the current billing month.
+ * Get log and span usage, allowances, and spending for the current billing month.
  *
  * Requires LOGS:READ.
  */
@@ -598,7 +598,7 @@ export const getLogUsage = <ThrowOnError extends boolean = false>(
 /**
  * Search spans
  *
- * Search spans by receipt time. Spans are searchable for 30 days. All filters apply to the same span. Attribute filters check span and resource attributes. Spans have a separate five-million monthly allowance and share an optional pay-as-you-go budget with logs.
+ * Spans are searchable for 30 days. Each span must match all filters.
  *
  * Requires LOGS:READ.
  */
@@ -644,7 +644,7 @@ export const exportOtlpTraces = <ThrowOnError extends boolean = false>(
 /**
  * List trace summaries
  *
- * List one summary per trace, newest receipt first. Spans are searchable for 30 days. The receipt window, project, and environment filters select which spans contribute to the count and duration. For the remaining filters, each positive span filter can match a different span in the selected set. A trace is excluded if any selected span matches not_service or not_attribute. The minimum duration applies to the trace in the selected set, not to individual spans. A window entirely outside retention returns an empty page.
+ * List one summary per trace, newest first by the last span received. Only spans in the time range, project, and environments count. Service, name, status, and attribute filters can match different spans. A match on not_attribute excludes the trace.
  *
  * Requires LOGS:READ.
  */

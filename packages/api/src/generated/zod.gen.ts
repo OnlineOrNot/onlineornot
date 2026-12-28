@@ -2305,7 +2305,7 @@ export const zSearchLogsQuery = z.object({
 });
 
 /**
- * Matching logs and a continuation cursor
+ * A page of matching logs
  */
 export const zSearchLogsResponse = z.object({
 	result: z.object({
@@ -2400,7 +2400,7 @@ export const zGetLogsHistogramQuery = z.object({
 });
 
 /**
- * UTC buckets and scan metrics
+ * Log counts by time bucket
  */
 export const zGetLogsHistogramResponse = zLogHistogramResponse;
 
@@ -2409,7 +2409,7 @@ export const zGetLogUsageHeaders = z.object({
 });
 
 /**
- * Current log usage and allowance
+ * Current log and span usage
  */
 export const zGetLogUsageResponse = z.object({
 	result: z.object({
@@ -2473,7 +2473,7 @@ export const zSearchTracesQuery = z.object({
 });
 
 /**
- * Matching spans and a continuation cursor
+ * A page of matching spans
  */
 export const zSearchTracesResponse = zTraceSearchResponse;
 
@@ -2506,7 +2506,7 @@ export const zListTraceSummariesQuery = z.object({
 });
 
 /**
- * Matching trace summaries and a continuation cursor
+ * A page of matching trace summaries
  */
 export const zListTraceSummariesResponse = zTraceSummarySearchResponse;
 
