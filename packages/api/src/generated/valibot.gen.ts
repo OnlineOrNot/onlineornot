@@ -2707,7 +2707,7 @@ export const vSearchLogsQuery = v.object({
 });
 
 /**
- * Matching logs and a continuation cursor
+ * A page of matching logs
  */
 export const vSearchLogsResponse = v.object({
 	result: v.strictObject({
@@ -2823,7 +2823,7 @@ export const vGetLogsHistogramQuery = v.object({
 });
 
 /**
- * UTC buckets and scan metrics
+ * Log counts by time bucket
  */
 export const vGetLogsHistogramResponse = vLogHistogramResponse;
 
@@ -2832,7 +2832,7 @@ export const vGetLogUsageHeaders = v.object({
 });
 
 /**
- * Current log usage and allowance
+ * Current log and span usage
  */
 export const vGetLogUsageResponse = v.object({
 	result: v.strictObject({
@@ -2914,7 +2914,7 @@ export const vSearchTracesQuery = v.object({
 });
 
 /**
- * Matching spans and a continuation cursor
+ * A page of matching spans
  */
 export const vSearchTracesResponse = vTraceSearchResponse;
 
@@ -2968,7 +2968,7 @@ export const vListTraceSummariesQuery = v.object({
 });
 
 /**
- * Matching trace summaries and a continuation cursor
+ * A page of matching trace summaries
  */
 export const vListTraceSummariesResponse = vTraceSummarySearchResponse;
 
