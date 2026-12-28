@@ -1,7 +1,7 @@
 {
 	"schema": {
-		"commit": "6c4bdfee566b21c40992a4bb0814e87b24aa114c",
-		"sha256": "23b16ffb6af30b2e629835b50da8b9e23df8a78970de829566fb86381f7368b8"
+		"commit": "3325ac305c16add91eef1119ae5e862c74c4d14b",
+		"sha256": "9079b7b1bff8c969392dfb5031a21202f3ccbc1e2de10b46f62820da1c710ec5"
 	},
 	"groupAliases": {
 		"env": ["environment-variables"],
@@ -664,6 +664,13 @@
 			"requireBodyAnyOf": []
 		},
 		{
+			"operationId": "getLogsHistogram",
+			"method": "GET",
+			"path": "/v1/logs/histogram",
+			"status": "deferred",
+			"reason": "Not exposed by the current CLI."
+		},
+		{
 			"operationId": "getLogUsage",
 			"method": "GET",
 			"path": "/v1/logs/usage",
@@ -1288,6 +1295,13 @@
 			"sensitive": [],
 			"omitFlags": [],
 			"requireBodyAnyOf": []
+		},
+		{
+			"operationId": "listTraceSummaries",
+			"method": "GET",
+			"path": "/v1/traces/summaries",
+			"status": "excluded",
+			"reason": "Not exposed by the current CLI."
 		},
 		{
 			"operationId": "listUptimeCheckIncidents",

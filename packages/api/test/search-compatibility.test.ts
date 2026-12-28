@@ -9,9 +9,11 @@ import {
 	searchLogs,
 	searchTraces,
 	sendLogs,
+	type LogHistogramResponse,
 	type TraceSpan,
 } from "../src/index";
 import {
+	vGetLogsHistogramResponse,
 	vSearchLogsQuery,
 	vSearchLogsResponse,
 	vSearchTracesQuery,
@@ -19,6 +21,7 @@ import {
 	vSendLogsResponse,
 } from "../src/valibot";
 import {
+	zGetLogsHistogramResponse,
 	zSearchLogsQuery,
 	zSearchLogsResponse,
 	zSearchTracesQuery,
@@ -175,6 +178,42 @@ describe.each(["logs", "traces"] as const)(
 		);
 	},
 );
+
+describe("log histogram response validation", () => {
+	function histogramResponse(bucketSeconds: number) {
+		return {
+			success: true,
+			errors: [],
+			messages: [],
+			result: {
+				bucket_seconds: bucketSeconds,
+				buckets: [
+					{ start: "2026-11-17T00:00:00.000Z", count: 3, error_count: 1 },
+				],
+				scanned_bytes: 12,
+			},
+		};
+	}
+
+	it.each([
+		60, 600, 3600, 86400,
+	] satisfies LogHistogramResponse["result"]["bucket_seconds"][])(
+		"accepts a bucket width of %i seconds",
+		(bucketSeconds) => {
+			const payload = histogramResponse(bucketSeconds);
+
+			expect(zGetLogsHistogramResponse.parse(payload)).toEqual(payload);
+			expect(parse(vGetLogsHistogramResponse, payload)).toEqual(payload);
+		},
+	);
+
+	it("rejects an undocumented bucket width", () => {
+		const payload = histogramResponse(300);
+
+		expect(() => zGetLogsHistogramResponse.parse(payload)).toThrow();
+		expect(() => parse(vGetLogsHistogramResponse, payload)).toThrow();
+	});
+});
 
 it("preserves trace attribute, resource and scope maps from an HTTP response", async () => {
 	const payload = {

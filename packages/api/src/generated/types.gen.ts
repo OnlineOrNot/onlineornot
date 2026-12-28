@@ -1046,6 +1046,44 @@ export type LogBatch = {
 	}>;
 };
 
+export type LogHistogramResponse = {
+	result: {
+		/**
+		 * Bucket width in seconds.
+		 */
+		bucket_seconds: 60 | 600 | 3600 | 86400;
+		/**
+		 * Buckets that contain logs, earliest first. Empty buckets are omitted.
+		 */
+		buckets: Array<{
+			/**
+			 * Bucket start time in UTC.
+			 */
+			start: string;
+			count: number;
+			/**
+			 * Number of matching ERROR and FATAL logs in this bucket.
+			 */
+			error_count: number;
+		}>;
+		scanned_bytes: number;
+	};
+	/**
+	 * Whether the API call was successful
+	 */
+	success: boolean;
+	errors: Array<{
+		code: number;
+		message: string;
+		type?: string | null;
+	}>;
+	messages: Array<{
+		code: number;
+		message: string;
+		type?: string | null;
+	}>;
+};
+
 export type OtlpTraceExportResponse = {
 	[key: string]: never;
 };
@@ -1213,6 +1251,58 @@ export type TraceSpan = {
 	dropped_attributes_count: number;
 	dropped_events_count: number;
 	dropped_links_count: number;
+};
+
+export type TraceSummarySearchResponse = {
+	result: {
+		traces: Array<TraceSummary>;
+		next_cursor: string | null;
+		scanned_bytes: number;
+	};
+	/**
+	 * Whether the API call was successful
+	 */
+	success: boolean;
+	errors: Array<{
+		code: number;
+		message: string;
+		type?: string | null;
+	}>;
+	messages: Array<{
+		code: number;
+		message: string;
+		type?: string | null;
+	}>;
+};
+
+export type TraceSummary = {
+	trace_id: string;
+	/**
+	 * Null if the window does not contain a root span.
+	 */
+	root_span_name: string | null;
+	/**
+	 * Null if no root span in the window has a service.
+	 */
+	root_service: string | null;
+	/**
+	 * one when the trace's spans come from at most one named service, many when they come from two or more.
+	 */
+	service_count_hint: "one" | "many";
+	/**
+	 * Number of spans in the trace within the time range.
+	 */
+	span_count: number;
+	has_error: boolean;
+	/**
+	 * Earliest span start time in UTC.
+	 */
+	started_at: string;
+	/**
+	 * Milliseconds from the earliest span start to the latest span end.
+	 */
+	duration_ms: number;
+	last_received_at: string;
 };
 
 export type AgentFeedbackOutput = {
@@ -3714,30 +3804,60 @@ export type SearchLogsData = {
 	path?: never;
 	query: {
 		/**
-		 * Inclusive server receipt time, in RFC 3339 format.
+		 * Start of the time range (RFC 3339, inclusive). Entries are filtered by the time they were received.
 		 */
 		from: string;
-		/**
-		 * Exclusive server receipt time, at most one hour after from.
-		 */
-		to: string;
-		limit?: number;
-		cursor?: string;
 		project_id?: string | "unassigned";
 		service?: string;
 		environment?: string;
-		level?: "TRACE" | "DEBUG" | "INFO" | "WARN" | "ERROR" | "FATAL";
 		/**
-		 * Case-insensitive literal substring of the log message.
+		 * Trace ID: 32 hexadecimal digits.
+		 */
+		trace_id?: string;
+		/**
+		 * Comma-separated levels: TRACE, DEBUG, INFO, WARN, ERROR, FATAL. Any listed level can match.
+		 */
+		level?: string;
+		/**
+		 * Case-insensitive substring of the log message.
 		 */
 		q?: string;
+		/**
+		 * Span ID: 16 hexadecimal digits.
+		 */
+		span_id?: string;
+		/**
+		 * Use key=value to match a value, or key alone to match any entry that has the key. Values are compared as text. Repeat for more filters, up to 8 across attribute and not_attribute.
+		 */
+		attribute?: Array<string>;
+		/**
+		 * Use key=value to exclude entries where that key has that value. Values are compared as text. Repeat for more filters, up to 8 across attribute and not_attribute.
+		 */
+		not_attribute?: Array<string>;
+		/**
+		 * Repeat up to 8 times to exclude service names.
+		 */
+		not_service?: Array<string>;
+		/**
+		 * Repeat up to 8 times to exclude environments.
+		 */
+		not_environment?: Array<string>;
+		/**
+		 * End of the time range (RFC 3339, exclusive), at most 30 days after from.
+		 */
+		to: string;
+		limit?: number;
+		/**
+		 * next_cursor from the previous page.
+		 */
+		cursor?: string;
 	};
 	url: "/v1/logs";
 };
 
 export type SearchLogsErrors = {
 	/**
-	 * Invalid or unbounded search request
+	 * Invalid request
 	 */
 	400: PublicApiErrorResponse;
 	/**
@@ -3766,7 +3886,7 @@ export type SearchLogsError = SearchLogsErrors[keyof SearchLogsErrors];
 
 export type SearchLogsResponses = {
 	/**
-	 * Matching logs and a continuation cursor
+	 * A page of matching logs
 	 */
 	200: {
 		result: {
@@ -3882,6 +4002,103 @@ export type SendLogsResponses = {
 
 export type SendLogsResponse = SendLogsResponses[keyof SendLogsResponses];
 
+export type GetLogsHistogramData = {
+	body?: never;
+	headers?: {
+		/**
+		 * Public organization ID to select from an OAuth grant. Required for grants authorizing multiple organizations. Omit for single-organization grants and API tokens.
+		 */
+		"X-OnlineOrNot-Organisation"?: string;
+	};
+	path?: never;
+	query: {
+		/**
+		 * Start of the time range (RFC 3339, inclusive). Entries are filtered by the time they were received.
+		 */
+		from: string;
+		project_id?: string | "unassigned";
+		service?: string;
+		environment?: string;
+		/**
+		 * Trace ID: 32 hexadecimal digits.
+		 */
+		trace_id?: string;
+		/**
+		 * Comma-separated levels: TRACE, DEBUG, INFO, WARN, ERROR, FATAL. Any listed level can match.
+		 */
+		level?: string;
+		/**
+		 * Case-insensitive substring of the log message.
+		 */
+		q?: string;
+		/**
+		 * Span ID: 16 hexadecimal digits.
+		 */
+		span_id?: string;
+		/**
+		 * Use key=value to match a value, or key alone to match any entry that has the key. Values are compared as text. Repeat for more filters, up to 8 across attribute and not_attribute.
+		 */
+		attribute?: Array<string>;
+		/**
+		 * Use key=value to exclude entries where that key has that value. Values are compared as text. Repeat for more filters, up to 8 across attribute and not_attribute.
+		 */
+		not_attribute?: Array<string>;
+		/**
+		 * Repeat up to 8 times to exclude service names.
+		 */
+		not_service?: Array<string>;
+		/**
+		 * Repeat up to 8 times to exclude environments.
+		 */
+		not_environment?: Array<string>;
+		/**
+		 * End of the time range (RFC 3339, exclusive), at most 30 days after from.
+		 */
+		to: string;
+	};
+	url: "/v1/logs/histogram";
+};
+
+export type GetLogsHistogramErrors = {
+	/**
+	 * Invalid request
+	 */
+	400: PublicApiErrorResponse;
+	/**
+	 * Missing or invalid credentials
+	 */
+	401: PublicApiErrorResponse;
+	/**
+	 * Insufficient permissions
+	 */
+	403: PublicApiErrorResponse;
+	/**
+	 * Project not found
+	 */
+	404: PublicApiErrorResponse;
+	/**
+	 * Internal server error
+	 */
+	500: PublicApiServerError;
+	/**
+	 * Log search unavailable
+	 */
+	503: PublicApiErrorResponse;
+};
+
+export type GetLogsHistogramError =
+	GetLogsHistogramErrors[keyof GetLogsHistogramErrors];
+
+export type GetLogsHistogramResponses = {
+	/**
+	 * Log counts by time bucket
+	 */
+	200: LogHistogramResponse;
+};
+
+export type GetLogsHistogramResponse =
+	GetLogsHistogramResponses[keyof GetLogsHistogramResponses];
+
 export type GetLogUsageData = {
 	body?: never;
 	headers?: {
@@ -3922,18 +4139,18 @@ export type GetLogUsageError = GetLogUsageErrors[keyof GetLogUsageErrors];
 
 export type GetLogUsageResponses = {
 	/**
-	 * Current log usage and allowance
+	 * Current log and span usage
 	 */
 	200: {
 		result: {
 			period_start: string;
 			period_end: string;
 			/**
-			 * Accepted uncompressed log bytes, including metadata; excludes spans.
+			 * Uncompressed bytes for accepted logs, including metadata.
 			 */
 			used_bytes: number;
 			/**
-			 * Accepted log records; excludes spans.
+			 * Number of accepted logs.
 			 */
 			used_records: number;
 			used_spans: number;
@@ -3980,27 +4197,54 @@ export type SearchTracesData = {
 	path?: never;
 	query: {
 		/**
-		 * Inclusive server receipt time, in RFC 3339 format.
+		 * Start of the time range (RFC 3339, inclusive). Entries are filtered by the time they were received.
 		 */
 		from: string;
 		/**
-		 * Exclusive server receipt time, at most one hour after from.
+		 * End of the time range (RFC 3339, exclusive), at most 30 days after from.
 		 */
 		to: string;
 		limit?: number;
+		/**
+		 * next_cursor from the previous page.
+		 */
 		cursor?: string;
 		project_id?: string | "unassigned";
 		service?: string;
 		environment?: string;
 		trace_id?: string;
 		status_code?: "0" | "1" | "2";
+		/**
+		 * Use key=value to match a value, or key alone to match any entry that has the key. Values are compared as text. Repeat for more filters, up to 8 across attribute and not_attribute.
+		 */
+		attribute?: Array<string>;
+		/**
+		 * Use key=value to exclude entries where that key has that value. Values are compared as text. Repeat for more filters, up to 8 across attribute and not_attribute.
+		 */
+		not_attribute?: Array<string>;
+		/**
+		 * Repeat up to 8 times to exclude service names.
+		 */
+		not_service?: Array<string>;
+		/**
+		 * Repeat up to 8 times to exclude environments.
+		 */
+		not_environment?: Array<string>;
+		/**
+		 * Case-insensitive substring of the span name.
+		 */
+		name?: string;
+		/**
+		 * Minimum span duration in milliseconds.
+		 */
+		min_duration_ms?: number;
 	};
 	url: "/v1/traces";
 };
 
 export type SearchTracesErrors = {
 	/**
-	 * Invalid or unbounded search request
+	 * Invalid request
 	 */
 	400: PublicApiErrorResponse;
 	/**
@@ -4029,7 +4273,7 @@ export type SearchTracesError = SearchTracesErrors[keyof SearchTracesErrors];
 
 export type SearchTracesResponses = {
 	/**
-	 * Matching spans and a continuation cursor
+	 * A page of matching spans
 	 */
 	200: TraceSearchResponse;
 };
@@ -4091,6 +4335,110 @@ export type ExportOtlpTracesResponses = {
 
 export type ExportOtlpTracesResponse =
 	ExportOtlpTracesResponses[keyof ExportOtlpTracesResponses];
+
+export type ListTraceSummariesData = {
+	body?: never;
+	headers?: {
+		/**
+		 * Public organization ID to select from an OAuth grant. Required for grants authorizing multiple organizations. Omit for single-organization grants and API tokens.
+		 */
+		"X-OnlineOrNot-Organisation"?: string;
+	};
+	path?: never;
+	query: {
+		/**
+		 * Start of the time range (RFC 3339, inclusive). Entries are filtered by the time they were received.
+		 */
+		from: string;
+		/**
+		 * End of the time range (RFC 3339, exclusive), at most 30 days after from.
+		 */
+		to: string;
+		limit?: number;
+		/**
+		 * next_cursor from the previous page.
+		 */
+		cursor?: string;
+		project_id?: string | "unassigned";
+		/**
+		 * Match traces with at least one span from this service.
+		 */
+		service?: string;
+		/**
+		 * Include only spans in this environment.
+		 */
+		environment?: string;
+		/**
+		 * Use key=value to match a value, or key alone to match any entry that has the key. Values are compared as text. Repeat for more filters, up to 8 across attribute and not_attribute.
+		 */
+		attribute?: Array<string>;
+		/**
+		 * Use key=value to exclude entries where that key has that value. Values are compared as text. Repeat for more filters, up to 8 across attribute and not_attribute.
+		 */
+		not_attribute?: Array<string>;
+		/**
+		 * Repeat up to 8 times. Excludes traces that have a span from a listed service.
+		 */
+		not_service?: Array<string>;
+		/**
+		 * Repeat up to 8 times to exclude spans in these environments.
+		 */
+		not_environment?: Array<string>;
+		/**
+		 * Case-insensitive substring of any span name in the trace.
+		 */
+		name?: string;
+		/**
+		 * Minimum trace duration in milliseconds.
+		 */
+		min_duration_ms?: number;
+		/**
+		 * Match traces with at least one error span in the window.
+		 */
+		status?: "error";
+	};
+	url: "/v1/traces/summaries";
+};
+
+export type ListTraceSummariesErrors = {
+	/**
+	 * Invalid request
+	 */
+	400: PublicApiErrorResponse;
+	/**
+	 * Missing or invalid credentials
+	 */
+	401: PublicApiErrorResponse;
+	/**
+	 * Insufficient permissions
+	 */
+	403: PublicApiErrorResponse;
+	/**
+	 * Project not found
+	 */
+	404: PublicApiErrorResponse;
+	/**
+	 * Internal server error
+	 */
+	500: PublicApiServerError;
+	/**
+	 * Trace search unavailable
+	 */
+	503: PublicApiErrorResponse;
+};
+
+export type ListTraceSummariesError =
+	ListTraceSummariesErrors[keyof ListTraceSummariesErrors];
+
+export type ListTraceSummariesResponses = {
+	/**
+	 * A page of matching trace summaries
+	 */
+	200: TraceSummarySearchResponse;
+};
+
+export type ListTraceSummariesResponse =
+	ListTraceSummariesResponses[keyof ListTraceSummariesResponses];
 
 export type SubmitAgentFeedbackData = {
 	body: AgentFeedbackInput;

@@ -24,6 +24,10 @@
 			"status": "deferred",
 			"reason": "Not exposed by the current CLI."
 		},
+		"getLogsHistogram": {
+			"status": "deferred",
+			"reason": "Not exposed by the current CLI."
+		},
 		"getLogUsage": {
 			"status": "deferred",
 			"reason": "Not exposed by the current CLI."
@@ -1265,6 +1269,10 @@
 			"reason": "Not exposed by the current CLI."
 		},
 		"searchTraces": {
+			"status": "excluded",
+			"reason": "Not exposed by the current CLI."
+		},
+		"listTraceSummaries": {
 			"status": "excluded",
 			"reason": "Not exposed by the current CLI."
 		},

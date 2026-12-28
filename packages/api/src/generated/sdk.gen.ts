@@ -156,6 +156,9 @@ import type {
 	GetHeartbeatData,
 	GetHeartbeatErrors,
 	GetHeartbeatResponses,
+	GetLogsHistogramData,
+	GetLogsHistogramErrors,
+	GetLogsHistogramResponses,
 	GetLogUsageData,
 	GetLogUsageErrors,
 	GetLogUsageResponses,
@@ -297,6 +300,9 @@ import type {
 	ListTokensData,
 	ListTokensErrors,
 	ListTokensResponses,
+	ListTraceSummariesData,
+	ListTraceSummariesErrors,
+	ListTraceSummariesResponses,
 	ListUptimeCheckIncidentsData,
 	ListUptimeCheckIncidentsErrors,
 	ListUptimeCheckIncidentsResponses,
@@ -506,7 +512,7 @@ export const exportOtlpLogs = <ThrowOnError extends boolean = false>(
 /**
  * Search logs
  *
- * Search logs by receipt time.
+ * Logs are searchable for 30 days. Results must match all filters.
  *
  * Requires LOGS:READ.
  */
@@ -546,9 +552,33 @@ export const sendLogs = <ThrowOnError extends boolean = false>(
 	});
 
 /**
+ * Get a log histogram
+ *
+ * Count matching logs over time. Bucket widths are 60 seconds for ranges up to 2 hours, 600 seconds up to 24 hours, 3,600 seconds up to 7 days, and 86,400 seconds for longer ranges.
+ *
+ * Requires LOGS:READ.
+ */
+export const getLogsHistogram = <ThrowOnError extends boolean = false>(
+	options: Options<GetLogsHistogramData, ThrowOnError>,
+): RequestResult<
+	GetLogsHistogramResponses,
+	GetLogsHistogramErrors,
+	ThrowOnError
+> =>
+	(options.client ?? client).get<
+		GetLogsHistogramResponses,
+		GetLogsHistogramErrors,
+		ThrowOnError
+	>({
+		security: [{ scheme: "bearer", type: "http" }],
+		url: "/v1/logs/histogram",
+		...options,
+	});
+
+/**
  * Read log and span usage
  *
- * Read separate accepted log-byte and span allowances, plus shared USD pay-as-you-go spending, for the current billing month.
+ * Get log and span usage, allowances, and spending for the current billing month.
  *
  * Requires LOGS:READ.
  */
@@ -568,7 +598,7 @@ export const getLogUsage = <ThrowOnError extends boolean = false>(
 /**
  * Search spans
  *
- * Search spans by receipt time, optionally filtered to a trace ID. Spans have a separate five-million monthly allowance; logs and spans share an optional pay-as-you-go budget and 30-day retention.
+ * Spans are searchable for 30 days. Each span must match all filters.
  *
  * Requires LOGS:READ.
  */
@@ -609,6 +639,30 @@ export const exportOtlpTraces = <ThrowOnError extends boolean = false>(
 			"Content-Type": "application/json",
 			...options.headers,
 		},
+	});
+
+/**
+ * List trace summaries
+ *
+ * List one summary per trace, newest first by the last span received. Only spans in the time range, project, and environments count. Service, name, status, and attribute filters can match different spans. A match on not_attribute excludes the trace.
+ *
+ * Requires LOGS:READ.
+ */
+export const listTraceSummaries = <ThrowOnError extends boolean = false>(
+	options: Options<ListTraceSummariesData, ThrowOnError>,
+): RequestResult<
+	ListTraceSummariesResponses,
+	ListTraceSummariesErrors,
+	ThrowOnError
+> =>
+	(options.client ?? client).get<
+		ListTraceSummariesResponses,
+		ListTraceSummariesErrors,
+		ThrowOnError
+	>({
+		security: [{ scheme: "bearer", type: "http" }],
+		url: "/v1/traces/summaries",
+		...options,
 	});
 
 /**
@@ -733,7 +787,7 @@ export const listTokens = <ThrowOnError extends boolean = false>(
  * - Project scope applies only to sending; other grants remain organisation-wide.
  * - Issuing LOGS:SEND requires LOGS:EDIT or explicit LOGS:SEND delegation authority in addition to API_TOKENS:EDIT for bearer callers. LOGS:EDIT itself does not authorize sending logs.
  * - Project scope is fixed at creation. Revoke and replace the token to change it. A sending credential with API_TOKENS:EDIT may delegate sending only to its own project unless it also holds organisation-wide LOGS:EDIT.
- * - Logs grants are available to authorized callers in every organisation. Ingestion and search are not available yet.
+ * - Logs grants are available to authorized callers in every organisation. LOGS:SEND sends logs (plain JSON or OTLP) and traces (OTLP JSON or protobuf); LOGS:READ searches logs and traces and reads ingestion usage.
  *
  * Example requirements:
  * - Read permissions: API_TOKENS:EDIT and UPTIME_CHECKS:READ (or UPTIME_CHECKS:EDIT).
