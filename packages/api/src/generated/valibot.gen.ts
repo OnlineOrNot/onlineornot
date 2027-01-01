@@ -2325,6 +2325,10 @@ export const vHeartbeat = v.object({
 	grace_period: v.number(),
 	reminder_alert_interval_minutes: v.nullable(v.number()),
 	alert_priority: v.picklist(["LOW", "HIGH"]),
+	last_signal: v.nullable(v.picklist(["start", "success", "fail"])),
+	last_signal_at: v.nullable(v.string()),
+	last_exit_code: v.nullable(v.pipe(v.number(), v.integer())),
+	last_duration_ms: v.nullable(v.pipe(v.number(), v.integer())),
 	created_at: v.string(),
 	updated_at: v.string(),
 });
