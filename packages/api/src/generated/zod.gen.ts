@@ -1940,6 +1940,10 @@ export const zHeartbeat = z.object({
 	grace_period: z.number(),
 	reminder_alert_interval_minutes: z.number().nullable(),
 	alert_priority: z.enum(["LOW", "HIGH"]),
+	last_signal: z.enum(["start", "success", "fail"]).nullable(),
+	last_signal_at: z.string().nullable(),
+	last_exit_code: z.int().nullable(),
+	last_duration_ms: z.int().nullable(),
 	created_at: z.string(),
 	updated_at: z.string(),
 });

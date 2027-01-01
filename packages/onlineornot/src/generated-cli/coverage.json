@@ -1,7 +1,7 @@
 {
 	"schema": {
-		"commit": "3325ac305c16add91eef1119ae5e862c74c4d14b",
-		"sha256": "9079b7b1bff8c969392dfb5031a21202f3ccbc1e2de10b46f62820da1c710ec5"
+		"commit": "61cfcad3fc7533146ef37fda39efc84f98f5285f",
+		"sha256": "58620182b13263dc701354314fe026bf1a0c04703c39ed9db9dadcf30953f1c5"
 	},
 	"groupAliases": {
 		"env": ["environment-variables"],

@@ -3005,6 +3005,22 @@ export type Heartbeat = {
 	 */
 	alert_priority: "LOW" | "HIGH";
 	/**
+	 * Most recent signal received: start, success (a plain ping or exit code 0) or fail (fail or a non-zero exit code)
+	 */
+	last_signal: "start" | "success" | "fail" | null;
+	/**
+	 * When the most recent signal was received
+	 */
+	last_signal_at: string | null;
+	/**
+	 * Exit code reported by the most recent success or fail signal, or null when none was reported
+	 */
+	last_exit_code: number | null;
+	/**
+	 * Milliseconds between the start signal and the success or fail signal that ended the most recent run, or null when that run sent no start signal
+	 */
+	last_duration_ms: number | null;
+	/**
 	 * When the heartbeat was created
 	 */
 	created_at: string;
@@ -11853,6 +11869,10 @@ export type UpdateStatusPageErrors = {
 	 */
 	403: PublicApiErrorResponse;
 	/**
+	 * Status page request exceeds the upload size limit
+	 */
+	413: PublicApiErrorResponse;
+	/**
 	 * Unsupported Media Type: the request body must be sent as application/json
 	 */
 	415: PublicApiErrorResponse;
@@ -12186,6 +12206,10 @@ export type CreateStatusPageErrors = {
 	 * Insufficient permissions
 	 */
 	403: PublicApiErrorResponse;
+	/**
+	 * Status page request exceeds the upload size limit
+	 */
+	413: PublicApiErrorResponse;
 	/**
 	 * Unsupported Media Type: the request body must be sent as application/json
 	 */
